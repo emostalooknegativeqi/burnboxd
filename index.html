@@ -1149,13 +1149,19 @@
             <span id="cloud-status-pill" class="pill-btn">Conectando…</span>
           </div>
           <p class="section-sub" id="cloud-status-text">Sincronização automática: perfil, logs e maço atual ficam salvos na nuvem e seus amigos veem na aba Friends. Defina seu nome e @arroba acima para eles te encontrarem.</p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-            <input id="auth-email" type="email" class="text-input" placeholder="E-mail (opcional)" autocomplete="email" style="padding:8px 10px;font-size:12px;" />
-            <input id="auth-pass" type="password" class="text-input" placeholder="Senha" autocomplete="current-password" style="padding:8px 10px;font-size:12px;" />
+          <div id="auth-form">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+              <input id="auth-email" type="email" class="text-input" placeholder="E-mail (opcional)" autocomplete="email" style="padding:8px 10px;font-size:12px;" />
+              <input id="auth-pass" type="password" class="text-input" placeholder="Senha" autocomplete="current-password" style="padding:8px 10px;font-size:12px;" />
+            </div>
+            <p class="section-sub" style="margin-top:6px;">Crie uma conta para não perder seus dados ao trocar de celular ou limpar o navegador. Sem conta, funciona do mesmo jeito neste aparelho.</p>
           </div>
-          <p class="section-sub" style="margin-top:6px;">Crie uma conta para não perder seus dados ao trocar de celular ou limpar o navegador. Sem conta, funciona do mesmo jeito neste aparelho.</p>
+          <div id="auth-logged" style="display:none;margin-top:8px;">
+            <p class="section-sub">Conta conectada: <strong id="auth-logged-email" style="color:var(--text-main);"></strong></p>
+          </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
             <button type="button" id="auth-btn" class="btn-primary-red" style="padding:10px;font-size:12px;" onclick="authEmailPassword()">Criar conta / Entrar</button>
+            <button type="button" id="auth-signout-btn" class="btn-secondary-dark" style="padding:10px;font-size:12px;display:none;" onclick="signOutAccount()">Sair da conta</button>
             <button type="button" class="btn-secondary-dark" style="padding:10px;font-size:12px;" onclick="syncNow()">Sincronizar agora</button>
           </div>
           <p id="auth-feedback" class="section-sub" style="margin-top:8px;min-height:16px;font-weight:700;"></p>
@@ -3653,6 +3659,7 @@
           cloud.uid = user.uid;
           state.cloudConnected = true;
           setCloudStatus(user.isAnonymous ? 'Nuvem ativa' : 'Conta conectada', true);
+          updateAuthUI(user);
           if (cloud.loadedFor !== user.uid) {
             cloud.loadedFor = user.uid;
             loadCloudDoc();
@@ -3761,6 +3768,29 @@
           };
         });
       renderFriends();
+    }
+
+    function updateAuthUI(user) {
+      const loggedIn = !!(user && !user.isAnonymous);
+      const form = document.getElementById('auth-form');
+      const logged = document.getElementById('auth-logged');
+      const btn = document.getElementById('auth-btn');
+      const outBtn = document.getElementById('auth-signout-btn');
+      if (form) form.style.display = loggedIn ? 'none' : '';
+      if (logged) logged.style.display = loggedIn ? '' : 'none';
+      if (btn) btn.style.display = loggedIn ? 'none' : '';
+      if (outBtn) outBtn.style.display = loggedIn ? '' : 'none';
+      const emailEl = document.getElementById('auth-logged-email');
+      if (emailEl) emailEl.textContent = loggedIn ? (user.email || '') : '';
+    }
+
+    function signOutAccount() {
+      if (!cloud.auth) return;
+      if (!confirm('Sair da conta? Seus dados continuam salvos nela, mas este aparelho volta ao modo sem conta.')) return;
+      cloud.auth.signOut().then(() => {
+        try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+        location.reload();
+      }).catch(() => setAuthFeedback('Não deu pra sair agora.'));
     }
 
     function setAuthFeedback(msg, ok) {
