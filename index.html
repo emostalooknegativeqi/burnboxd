@@ -627,6 +627,20 @@
     .stat-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-top: 2px; }
 
     .diary-list { display: flex; flex-direction: column; gap: 10px; }
+    .lb-month { display:flex; justify-content:space-between; align-items:baseline; padding:14px 2px 6px; border-bottom:1px solid rgba(255,255,255,.08); }
+    .lb-month-name { font-size:15px; font-weight:800; color:var(--text-main); text-transform:capitalize; }
+    .lb-month-count { font-size:11px; color:var(--text-muted); }
+    .lb-row { display:flex; gap:10px; align-items:flex-start; padding:10px 2px; border-bottom:1px solid rgba(255,255,255,.05); }
+    .lb-date { width:34px; flex-shrink:0; text-align:center; }
+    .lb-day { font-size:20px; font-weight:800; color:var(--text-main); line-height:1; }
+    .lb-weekday { font-size:9px; letter-spacing:1px; color:var(--text-muted); text-transform:uppercase; margin-top:2px; }
+    .lb-poster { width:44px; flex-shrink:0; cursor:pointer; border-radius:4px; overflow:hidden; }
+    .lb-stars { color:#00E054; font-size:13px; letter-spacing:1px; }
+    .lb-heart { color:#FF8000; font-size:13px; }
+    .lb-filter { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 2px; }
+    .lb-stat-row { display:flex; justify-content:space-between; align-items:center; width:100%; background:none; border:none; border-bottom:1px solid rgba(255,255,255,.06); padding:15px 2px; cursor:pointer; text-align:left; }
+    .lb-stat-name { font-size:15px; color:#D4D4DC; }
+    .lb-stat-val { font-size:13px; color:#8A94A6; display:flex; align-items:center; gap:8px; }
 
     .diary-card {
       background: var(--bg-surface);
@@ -1105,6 +1119,12 @@
           </div>
         </div>
 
+        <div class="lb-filter" id="diary-filters">
+          <button type="button" class="pill-btn active" data-filter="all" onclick="setDiaryFilter('all')">Todos</button>
+          <button type="button" class="pill-btn" data-filter="reviews" onclick="setDiaryFilter('reviews')">Reviews</button>
+          <button type="button" class="pill-btn" data-filter="favorites" onclick="setDiaryFilter('favorites')">♥ Favoritos</button>
+          <button type="button" class="pill-btn" data-filter="packs" onclick="setDiaryFilter('packs')">Maços</button>
+        </div>
         <div id="diary-list" class="diary-list"></div>
       </section>
 
@@ -1150,6 +1170,13 @@
           <div class="weekly-label" style="margin-bottom: 8px;">4 Favoritos</div>
           <div id="favorites-4-grid" class="fav-4-grid"></div>
         </div>
+
+        <div id="profile-lb-stats"></div>
+        <div id="profile-watchlist" style="display:none;">
+          <div class="weekly-label" style="margin:12px 0 8px;">Quero fumar</div>
+          <div id="watchlist-grid" class="fav-4-grid"></div>
+        </div>
+        <div id="profile-stats-detail" style="display:none;"></div>
 
         <!-- Painel Nuvem Firebase -->
         <div class="weekly-card">
@@ -1254,6 +1281,7 @@
           <p id="modal-pack-specs" class="section-sub" style="margin-top: 4px;"></p>
           <div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap;">
             <button id="btn-modal-fav" type="button" class="pill-btn" onclick="toggleModalFav()">♡ Favorito</button>
+            <button id="btn-modal-watch" type="button" class="pill-btn" onclick="toggleWatchlist()">＋ Quero fumar</button>
             <label class="pill-btn" style="cursor: pointer;">
               Foto Real
               <input type="file" accept="image/*" style="display:none;" onchange="uploadRealPhotoForSelected(event)" />
@@ -2990,6 +3018,7 @@
         bio: ''
       },
       following: [],
+      watchlist: [],
       updatedAt: 0,
       cloudConnected: false,
       activePack: { packId: 'camel-blue', smoked: 6, total: 20 },
@@ -3050,6 +3079,7 @@
           packs: state.packs,
           logs: state.logs,
           following: state.following,
+        watchlist: state.watchlist || [],
           updatedAt: state.updatedAt,
           profile: state.profile,
           activePack: state.activePack,
@@ -3342,6 +3372,7 @@
       const favBtn = document.getElementById('btn-modal-fav');
       favBtn.textContent = state.modalFav ? '♥ Favorito' : '♡ Favorito';
       favBtn.classList.toggle('active', state.modalFav);
+      if (typeof updateWatchButton === 'function') updateWatchButton();
 
       document.getElementById('modal-rating-text').textContent = `${state.modalRating.toFixed(1)} / 5.0`;
 
@@ -3866,53 +3897,71 @@
     // =========================================================================
     // 11. DIÁRIO (COM BOTÃO GERAR STORY EM CADA LOG)
     // =========================================================================
+    let diaryFilter = 'all';
+    function setDiaryFilter(f) {
+      diaryFilter = f;
+      document.querySelectorAll('#diary-filters .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+      renderDiary();
+    }
+
     function renderDiary() {
       const totalCigs = state.logs.reduce((s, l) => s + (l.units || 1), 0);
       const totalPacks = state.logs.filter(l => l.type === 'pack').length;
       const avg = state.logs.length
         ? (state.logs.reduce((s, l) => s + (l.rating || 0), 0) / state.logs.length).toFixed(1)
         : '0.0';
-
       document.getElementById('stat-total-cigs').textContent = totalCigs;
       document.getElementById('stat-total-packs').textContent = totalPacks;
       document.getElementById('stat-avg-rating').textContent = avg;
       document.getElementById('diary-badge').textContent = `${state.logs.length} logs`;
 
-      document.getElementById('diary-list').innerHTML = state.logs.map(l => {
+      let logs = [...state.logs].sort((a, b) => b.timestamp - a.timestamp);
+      if (diaryFilter === 'reviews') logs = logs.filter(l => l.review);
+      if (diaryFilter === 'favorites') logs = logs.filter(l => l.favorite);
+      if (diaryFilter === 'packs') logs = logs.filter(l => l.type === 'pack' || l.type === 'open');
+      if (!logs.length) {
+        document.getElementById('diary-list').innerHTML = '<p class="section-sub" style="padding:18px 4px;">Nada por aqui ainda. Loga um maço no catálogo que ele aparece no diário.</p>';
+        return;
+      }
+      const months = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+      const weekdays = ['dom','seg','ter','qua','qui','sex','sáb'];
+      let html = '', currentMonth = '';
+      const monthCounts = {};
+      logs.forEach(l => { const d = new Date(l.timestamp); const k = d.getFullYear() + '-' + d.getMonth(); monthCounts[k] = (monthCounts[k] || 0) + 1; });
+      for (const l of logs) {
         const pack = state.packs.find(p => p.id === l.packId) || state.packs[0];
         const d = new Date(l.timestamp);
-        const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} às ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-        const fullStars = '★'.repeat(Math.floor(l.rating)) + (l.rating % 1 >= 0.5 ? '½' : '');
+        const key = d.getFullYear() + '-' + d.getMonth();
+        if (key !== currentMonth) {
+          currentMonth = key;
+          html += `<div class="lb-month"><span class="lb-month-name">${months[d.getMonth()]} de ${d.getFullYear()}</span><span class="lb-month-count">${monthCounts[key]} log${monthCounts[key] > 1 ? 's' : ''}</span></div>`;
+        }
+        const stars = '★'.repeat(Math.floor(l.rating)) + (l.rating % 1 >= 0.5 ? '½' : '');
         const badgeTxt = l.type === 'pack' ? `MAÇO (${l.units} UN.)` : l.type === 'open' ? 'MAÇO ABERTO' : `${l.units} CIGARRO${l.units > 1 ? 'S' : ''}`;
-
-        return `
-          <div class="diary-card">
-            <div class="diary-thumb" onclick="openLogModal('${pack.id}')">${renderPack2D(pack)}</div>
-            <div class="diary-body">
-              <div class="diary-top">
+        const time = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        html += `
+          <div class="lb-row">
+            <div class="lb-date"><div class="lb-day">${d.getDate()}</div><div class="lb-weekday">${weekdays[d.getDay()]}</div></div>
+            <div class="lb-poster" onclick="openLogModal('${pack.id}')">${renderPack2D(pack)}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
                 <div class="diary-title">${esc(pack.brand)} ${esc(pack.variant)}</div>
                 <button type="button" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:12px;" onclick="deleteLog('${l.id}')">✕</button>
               </div>
-              <div class="diary-sub">
-                <span style="color:var(--vibrant);font-weight:700;">${fullStars}</span>
-                ${l.favorite ? '<span style="color:var(--vibrant);">♥</span>' : ''}
-                <span>${dateStr}</span>
-              </div>
-              ${l.review ? `<p class="diary-review">"${esc(l.review)}"</p>` : ''}
-              <div class="diary-actions-row">
+              <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+                <span class="lb-stars">${stars}</span>
+                ${l.favorite ? '<span class="lb-heart">♥</span>' : ''}
+                <span style="font-size:11px;color:var(--text-muted);">${time}</span>
                 <span class="tag-pill">${badgeTxt}</span>
-                <button type="button" class="story-mini-btn" onclick="openStoryFromDiary('${l.id}')">
-                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <rect x="2" y="2" width="20" height="20" rx="5"/>
-                    <circle cx="12" cy="12" r="4"/>
-                  </svg>
-                  Story
-                </button>
+              </div>
+              ${l.review ? `<p class="diary-review">${esc(l.review)}</p>` : ''}
+              <div style="margin-top:6px;">
+                <button type="button" class="story-mini-btn" onclick="openStoryFromDiary('${l.id}')">Story 9:16</button>
               </div>
             </div>
-          </div>
-        `;
-      }).join('');
+          </div>`;
+      }
+      document.getElementById('diary-list').innerHTML = html;
     }
 
     function deleteLog(id) {
@@ -4195,6 +4244,7 @@
             if (Array.isArray(d.logs)) state.logs = d.logs;
             if (d.activePack) state.activePack = d.activePack;
             if (Array.isArray(d.following)) state.following = d.following;
+            if (Array.isArray(d.watchlist)) state.watchlist = d.watchlist;
             state.updatedAt = d.updatedAt || state.updatedAt;
             saveState(true);
             cloud.applying = false;
@@ -4225,6 +4275,7 @@
     function refreshFriendsFromCloud() {
       const others = Object.values(cloud.users).filter(u => u.uid !== cloud.uid && !(u.name === 'Você' && (u.handle || '').startsWith('@burnboxd-')));
       const followed = others.filter(u => state.following.includes(u.uid));
+      state.followersCount = others.filter(u => Array.isArray(u.following) && u.following.includes(cloud.uid)).length;
       const list = followed.length ? followed : others;
       state.friends = list
         .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
@@ -4353,12 +4404,91 @@
       window.scrollTo(0, 0);
     }
 
+    function toggleWatchlist() {
+      const id = state.modalPackId;
+      if (!id) return;
+      state.watchlist = state.watchlist || [];
+      const i = state.watchlist.indexOf(id);
+      if (i >= 0) { state.watchlist.splice(i, 1); toast('Removido do Quero fumar'); }
+      else { state.watchlist.push(id); toast('Adicionado ao Quero fumar'); }
+      saveState(); updateWatchButton(); renderProfileStats();
+    }
+
+    function updateWatchButton() {
+      const btn = document.getElementById('btn-modal-watch');
+      if (!btn) return;
+      const on = (state.watchlist || []).includes(state.modalPackId);
+      btn.textContent = on ? '✓ Quero fumar' : '＋ Quero fumar';
+      btn.classList.toggle('active', on);
+    }
+
+    function lbRow(name, value, onclick) {
+      return `<button type="button" class="lb-stat-row" onclick="${onclick}"><span class="lb-stat-name">${name}</span><span class="lb-stat-val">${value} <span style="font-size:16px;">›</span></span></button>`;
+    }
+
+    function renderProfileStats() {
+      const el = document.getElementById('profile-lb-stats');
+      if (!el) return;
+      const year = new Date().getFullYear();
+      const inYear = (ts) => new Date(ts).getFullYear() === year;
+      const uniquePacks = new Set(state.logs.map(l => l.packId));
+      const uniqueYear = new Set(state.logs.filter(l => inYear(l.timestamp)).map(l => l.packId));
+      const diaryYear = state.logs.filter(l => inYear(l.timestamp)).length;
+      const reviews = state.logs.filter(l => l.review).length;
+      const likes = new Set(state.logs.filter(l => l.favorite).map(l => l.packId)).size;
+      const watch = (state.watchlist || []).length;
+      const following = (state.following || []).length;
+      const followers = state.followersCount || 0;
+      el.innerHTML =
+        lbRow('Maços', `${uniquePacks.size} / ${uniqueYear.size} este ano`, "switchTab('catalog')") +
+        lbRow('Diário', `${state.logs.length} / ${diaryYear} este ano`, "setDiaryFilter('all');switchTab('diary')") +
+        lbRow('Reviews', `${reviews}`, "setDiaryFilter('reviews');switchTab('diary')") +
+        lbRow('Quero fumar', `${watch}`, "toggleWatchlistSection()") +
+        lbRow('Likes', `${likes}`, "setDiaryFilter('favorites');switchTab('diary')") +
+        lbRow('Seguindo', `${following}`, "switchTab('friends')") +
+        lbRow('Seguidores', `${followers}`, "switchTab('friends')") +
+        lbRow('Stats', '', "toggleStatsDetail()");
+      const grid = document.getElementById('watchlist-grid');
+      if (grid) {
+        grid.innerHTML = (state.watchlist || []).map(id => {
+          const pack = state.packs.find(p => p.id === id);
+          return pack ? `<div onclick="openLogModal('${pack.id}')" style="cursor:pointer;">${renderPack2D(pack)}<div style="font-size:10px;color:var(--text-muted);margin-top:3px;text-align:center;">${esc(pack.brand)} ${esc(pack.variant)}</div></div>` : '';
+        }).join('') || '<p class="section-sub">Nenhum maço na lista. Abre um maço no catálogo e toca em “＋ Quero fumar”.</p>';
+      }
+    }
+
+    function toggleWatchlistSection() {
+      const sec = document.getElementById('profile-watchlist');
+      sec.style.display = sec.style.display === 'none' ? 'block' : 'none';
+      renderProfileStats();
+    }
+
+    function toggleStatsDetail() {
+      const sec = document.getElementById('profile-stats-detail');
+      if (sec.style.display !== 'none') { sec.style.display = 'none'; return; }
+      const totalCigs = state.logs.reduce((s, l) => s + (l.units || 1), 0);
+      const avg = state.logs.length ? (state.logs.reduce((s, l) => s + (l.rating || 0), 0) / state.logs.length).toFixed(1) : '0.0';
+      const byPack = {};
+      state.logs.forEach(l => { byPack[l.packId] = (byPack[l.packId] || 0) + (l.units || 1); });
+      const topId = Object.keys(byPack).sort((a, b) => byPack[b] - byPack[a])[0];
+      const top = state.packs.find(p => p.id === topId);
+      const days = new Set(state.logs.map(l => new Date(l.timestamp).toDateString())).size;
+      sec.innerHTML = `<div class="weekly-card" style="margin-top:12px;">
+        <div class="weekly-label">Stats</div>
+        <p class="section-sub" style="margin-top:6px;line-height:1.7;">
+          ${totalCigs} cigarros logados • nota média ${avg} ★<br/>
+          ${days} dia${days === 1 ? '' : 's'} com log${top ? `<br/>Maço mais fumado: <strong style="color:var(--text-main);">${esc(top.brand)} ${esc(top.variant)}</strong> (${byPack[topId]} un.)` : ''}
+        </p></div>`;
+      sec.style.display = 'block';
+    }
+
     function renderAll() {
       renderHome();
       renderCatalog();
       renderDiary();
       renderFriends();
       renderProfile();
+      renderProfileStats();
       syncTopToggles();
     }
 
