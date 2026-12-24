@@ -4387,7 +4387,7 @@
       state.profile.name = document.getElementById('profile-name-input').value.trim() || 'Você';
       let h = document.getElementById('profile-handle-input').value.trim() || '@burnboxd';
       if (!h.startsWith('@')) h = '@' + h;
-      h = '@' + h.slice(1).replace(/[^a-zA-Z0-9_]/g, '');
+      h = '@' + h.slice(1).replace(/[^a-zA-Z0-9_-]/g, '');
       const previousHandle = window.__lastValidHandle || state.profile.handle;
       state.profile.handle = h;
       if (h.toLowerCase() !== (previousHandle || '').toLowerCase()) {
