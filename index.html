@@ -1132,9 +1132,15 @@
             <input type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)" />
           </label>
           <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;">
-            <input id="profile-name-input" type="text" class="text-input" style="padding:7px 10px;font-weight:700;" value="Seu Nome" onchange="saveProfileMeta()" />
-            <input id="profile-handle-input" type="text" class="text-input" style="padding:6px 10px;font-size:12px;color:var(--vibrant);" value="@burnboxd" onchange="saveProfileMeta()" />
+            <input id="profile-name-input" type="text" class="text-input" style="padding:7px 10px;font-weight:700;" value="Seu Nome" oninput="queueProfileSave()" onchange="saveProfileMeta()" />
+            <input id="profile-handle-input" type="text" class="text-input" style="padding:6px 10px;font-size:12px;color:var(--vibrant);" value="@burnboxd" oninput="queueProfileSave()" onchange="saveProfileMeta()" />
           </div>
+        </div>
+
+        <div>
+          <div class="weekly-label" style="margin-bottom: 8px;">Bio</div>
+          <textarea id="profile-bio-input" rows="2" maxlength="160" class="text-input" placeholder="Conta aí: seu maço favorito, desde quando fuma, o que procura no BurnBoxd…" style="resize:none;font-size:12px;" oninput="queueProfileSave()"></textarea>
+          <p class="section-sub" id="profile-save-hint" style="margin-top:4px;">Nome, @ e bio salvam sozinhos na nuvem.</p>
         </div>
 
         <div>
@@ -2435,9 +2441,11 @@
       const brandSize = pack.brand.length > 14 ? 16 : pack.brand.length > 10 ? 19 : pack.brand.length > 7 ? 23 : 27;
       const menthol = pack.category === 'Mentolados';
       const capsules = menthol ? `
-        <circle cx="82" cy="${186 + yShift}" r="7" fill="${accent}" opacity="0.95"/>
-        <circle cx="100" cy="${186 + yShift}" r="7" fill="#FFFFFF" opacity="0.9"/>
-        <circle cx="118" cy="${186 + yShift}" r="7" fill="${accent}" opacity="0.65"/>` : '';
+        <g>
+          <circle cx="86" cy="203" r="5" fill="${accent}" stroke="#FFFFFF" stroke-width="1"/>
+          <circle cx="100" cy="203" r="5" fill="#FFFFFF" stroke="${accent}" stroke-width="1"/>
+          <circle cx="114" cy="203" r="5" fill="${accent}" opacity="0.6" stroke="#FFFFFF" stroke-width="1"/>
+        </g>` : '';
       const ice = menthol ? `
         <path d="M0,${150 + yShift} L200,${118 + yShift} L200,${212} L0,${212} Z" fill="#FFFFFF" opacity="0.10"/>
         <path d="M0,${178 + yShift} L200,${146 + yShift} L200,${212} L0,${212} Z" fill="#FFFFFF" opacity="0.08"/>` : '';
@@ -2446,16 +2454,28 @@
       if (pack.brand === 'Marlboro') {
         const base = dark ? bg : '#F7F5EF';
         const chev = dark ? accent : bg;
+        const selection = pack.variant.includes('Selection');
+        const vista = pack.variant.includes('Vista') || pack.variant.includes('Fusion');
         body = `
           <rect width="200" height="300" fill="${base}"/>
+          <rect x="0" y="0" width="10" height="212" fill="#000000" opacity="0.10"/>
+          <rect x="190" y="0" width="10" height="212" fill="#000000" opacity="0.14"/>
           <polygon points="0,0 200,0 200,64 100,122 0,64" fill="${chev}"/>
-          <polygon points="0,64 100,122 200,64 200,76 100,134 0,76" fill="${accent}" opacity="0.55"/>
+          <polygon points="0,0 100,0 100,122 0,64" fill="#FFFFFF" opacity="0.10"/>
+          <polygon points="0,64 100,122 200,64 200,74 100,132 0,74" fill="${selection ? '#C9A227' : accent}" opacity="0.9"/>
+          <line x1="0" y1="30" x2="200" y2="30" stroke="#000000" stroke-width="1" opacity="0.18"/>
+          ${vista ? `<path d="M0,150 Q50,${128 + yShift} 100,150 T200,150 L200,212 L0,212 Z" fill="${accent}" opacity="0.20"/>
+          <path d="M0,172 Q50,${150 + yShift} 100,172 T200,172 L200,212 L0,212 Z" fill="${accent}" opacity="0.16"/>` : ''}
           ${ice}
           <g transform="translate(0, ${yShift})">
-            <text x="100" y="52" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="25" letter-spacing="1" fill="#FFFFFF">Marlboro</text>
-            <circle cx="100" cy="150" r="13" fill="none" stroke="${chev}" stroke-width="2"/>
-            <text x="100" y="155" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="11" fill="${chev}">M</text>
-            <text x="100" y="186" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="12" letter-spacing="2.4" fill="${dark ? '#FFFFFF' : chev}">${variant}</text>
+            <text x="100" y="50" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="25" letter-spacing="1" fill="#FFFFFF">Marlboro</text>
+            <g transform="translate(100,148)">
+              <path d="M-13,-14 L13,-14 L13,2 Q13,14 0,19 Q-13,14 -13,2 Z" fill="none" stroke="${dark ? '#FFFFFF' : chev}" stroke-width="1.8"/>
+              <path d="M-7,6 L-7,-7 L0,2 L7,-7 L7,6" fill="none" stroke="${dark ? '#FFFFFF' : chev}" stroke-width="2"/>
+              <circle cx="0" cy="-10" r="2.2" fill="${selection ? '#C9A227' : accent}"/>
+            </g>
+            <text x="100" y="186" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="11.5" letter-spacing="2.2" fill="${dark ? '#FFFFFF' : chev}">${variant}</text>
+            <text x="100" y="199" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="6" letter-spacing="2.6" fill="${dark ? '#FFFFFF' : '#6B7280'}" opacity="0.85">${pack.capacity || 20} CIGARROS</text>
           </g>${capsules}`;
       } else if (pack.brand === 'Lucky Strike') {
         body = `
@@ -2515,8 +2535,12 @@
       } else {
         body = `
           <rect width="200" height="300" fill="${bg}"/>
+          <rect x="0" y="0" width="9" height="212" fill="#000000" opacity="0.12"/>
+          <rect x="191" y="0" width="9" height="212" fill="#000000" opacity="0.16"/>
           <rect x="0" y="0" width="200" height="14" fill="${accent}"/>
+          <line x1="0" y1="32" x2="200" y2="32" stroke="#000000" stroke-width="1" opacity="0.20"/>
           <rect x="0" y="${198}" width="200" height="14" fill="${accent}" opacity="0.85"/>
+          <text x="100" y="208" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="6.5" letter-spacing="2.4" fill="${dark ? '#FFFFFF' : '#141419'}">${pack.capacity || 20} CIGARROS</text>
           ${ice}
           <g transform="translate(0, ${yShift})">
             <circle cx="100" cy="74" r="17" fill="none" stroke="${accent}" stroke-width="2"/>
@@ -2576,20 +2600,39 @@
         </g>
       `;
 
+      const warnSeed = [...pack.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 4;
+      const warnPhrases = ['CÂNCER', 'INFARTO', 'IMPOTÊNCIA', 'MORTE'];
+      const warnArt = [
+        // pulmão enegrecido
+        `<path d="M32,14 L32,34 M32,34 Q18,36 14,50 Q11,64 22,66 Q31,67 32,58 L32,34 Q33,58 42,66 Q53,64 50,50 Q46,36 32,34" fill="#3A0D12" stroke="#7A1E1E" stroke-width="1.6"/>
+         <circle cx="22" cy="52" r="3.4" fill="#0B0B0D"/><circle cx="42" cy="56" r="2.8" fill="#0B0B0D"/><circle cx="27" cy="60" r="2.2" fill="#0B0B0D"/>
+         <path d="M32,6 L32,16" stroke="#D8C9A3" stroke-width="4"/>`,
+        // coração
+        `<path d="M32,62 C12,46 12,24 24,19 C30,17 32,22 32,25 C32,22 34,17 40,19 C52,24 52,46 32,62 Z" fill="#7A1020" stroke="#3A0D12" stroke-width="1.6"/>
+         <path d="M16,40 L27,40 L31,32 L36,48 L39,40 L48,40" fill="none" stroke="#FFD400" stroke-width="2.2"/>`,
+        // caveira
+        `<ellipse cx="32" cy="34" rx="17" ry="19" fill="#E8E2D2"/>
+         <rect x="23" y="48" width="18" height="11" rx="3" fill="#E8E2D2"/>
+         <circle cx="25" cy="34" r="5" fill="#0B0B0D"/><circle cx="39" cy="34" r="5" fill="#0B0B0D"/>
+         <polygon points="32,40 29,47 35,47" fill="#0B0B0D"/>
+         <line x1="27" y1="52" x2="27" y2="58" stroke="#0B0B0D" stroke-width="1.6"/><line x1="32" y1="52" x2="32" y2="58" stroke="#0B0B0D" stroke-width="1.6"/><line x1="37" y1="52" x2="37" y2="58" stroke="#0B0B0D" stroke-width="1.6"/>`,
+        // caixão
+        `<polygon points="32,8 46,24 42,64 22,64 18,24" fill="#2A1A12" stroke="#0B0B0D" stroke-width="1.6"/>
+         <path d="M32,24 L32,46 M24,33 L40,33" stroke="#C9A227" stroke-width="2.6"/>`
+      ][warnSeed];
       const anvisa = includeAnvisa ? `
         <g transform="translate(0, 212)">
           <rect x="0" y="0" width="200" height="88" fill="#FFD400"/>
           <line x1="0" y1="0" x2="200" y2="0" stroke="#C7A300" stroke-width="1"/>
-          <text x="100" y="19" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="10.8" fill="#0B0B0D" letter-spacing="0.2">ESTE PRODUTO CAUSA</text>
-          <text x="100" y="36" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="16.5" fill="#0B0B0D" letter-spacing="0.4">CÂNCER</text>
-          <text x="44" y="53" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="11.5" fill="#0B0B0D">PARE</text>
-          <text x="44" y="67" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="11.5" fill="#0B0B0D">DE</text>
-          <text x="44" y="81" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="11.5" fill="#0B0B0D">FUMAR</text>
-          <text x="134" y="48" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="5.6" fill="#0B0B0D">DISQUE SAÚDE</text>
-          <rect x="104" y="51" width="60" height="21" rx="10.5" fill="url(#susPillGrad)" stroke="#7A869A" stroke-width="0.9"/>
-          <text x="134" y="67" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="15.5" fill="#0A3678">136</text>
-          <text x="134" y="78" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="4.3" fill="#0B0B0D">Ouvidoria Geral do SUS</text>
-          <text x="134" y="85" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="6.4" fill="#0B0B0D">www.saude.gov.br</text>
+          <g transform="translate(6, 8)">
+            <rect x="0" y="0" width="64" height="72" fill="#141014"/>
+            <g transform="translate(0, 2)">${warnArt}</g>
+          </g>
+          <text x="136" y="20" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="9.5" fill="#0B0B0D">ESTE PRODUTO CAUSA</text>
+          <text x="136" y="40" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="15" fill="#0B0B0D">${warnPhrases[warnSeed]}</text>
+          <text x="136" y="56" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="10" fill="#0B0B0D">PARE DE FUMAR</text>
+          <rect x="106" y="62" width="60" height="18" rx="9" fill="url(#susPillGrad)" stroke="#7A869A" stroke-width="0.9"/>
+          <text x="136" y="76" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="13" fill="#0A3678">136</text>
         </g>
       ` : '';
 
@@ -2846,7 +2889,15 @@
       const txtColor = lightColors.includes(sideBg) ? '#111111' : '#FFFFFF';
 
       document.getElementById('face-front').innerHTML = getPackFrontHTML(pack);
-      document.getElementById('face-back').innerHTML = getPackFrontHTML(pack);
+      document.getElementById('face-back').innerHTML = state.showAnvisa
+        ? `<div style="position:relative;width:100%;height:100%;background:#FFD400;color:#0B0B0D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;">
+             <svg viewBox="0 0 64 72" style="width:46%;max-height:44%;"><rect width="64" height="72" fill="#141014"/><ellipse cx="32" cy="34" rx="17" ry="19" fill="#E8E2D2"/><rect x="23" y="48" width="18" height="11" rx="3" fill="#E8E2D2"/><circle cx="25" cy="34" r="5" fill="#0B0B0D"/><circle cx="39" cy="34" r="5" fill="#0B0B0D"/><polygon points="32,40 29,47 35,47" fill="#0B0B0D"/></svg>
+             <div style="font-weight:900;font-size:13px;line-height:1.25;">ESTE PRODUTO<br/>CAUSA CÂNCER</div>
+             <div style="font-weight:900;font-size:11px;">PARE DE FUMAR</div>
+             <div style="background:#fff;border:1px solid #7A869A;border-radius:999px;padding:2px 14px;font-weight:900;color:#0A3678;">136</div>
+             <div class="cellophane-gloss"></div>
+           </div>`
+        : getPackFrontHTML(pack);
 
       document.getElementById('face-right').innerHTML = `
         <div style="width:100%;height:100%;background:${sideBg};color:${txtColor};display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 4px;">
@@ -2903,7 +2954,8 @@
       profile: {
         name: 'Você',
         handle: '@burnboxd',
-        avatar: ''
+        avatar: '',
+        bio: ''
       },
       following: [],
       updatedAt: 0,
@@ -2936,7 +2988,7 @@
           });
           state.logs = Array.isArray(data.logs) ? data.logs : [];
           state.friends = [];
-          state.profile = data.profile || { name: 'Você', handle: '@burnboxd', avatar: '' };
+          state.profile = Object.assign({ name: 'Você', handle: '@burnboxd', avatar: '', bio: '' }, data.profile || {});
           state.following = Array.isArray(data.following) ? data.following : [];
           state.updatedAt = data.updatedAt || 0;
           state.activePack = data.activePack || { packId: 'camel-blue', smoked: 6, total: 20 };
@@ -3866,6 +3918,7 @@
                     <span class="live-dot"></span>
                   </div>
                   <div style="font-size:11px;color:var(--text-muted);">${esc(f.handle)} • ${esc(f.updatedAt)}</div>
+                  ${f.bio ? `<div style="font-size:11px;color:#D4D4DC;margin-top:2px;">${esc(f.bio)}</div>` : ''}
                 </div>
               </div>
               <button type="button" class="pill-btn ${f.liked ? 'active' : ''}" onclick="toggleFriendLike('${f.id}')">
@@ -3931,8 +3984,10 @@
       const nameInput = document.getElementById('profile-name-input');
       const handleInput = document.getElementById('profile-handle-input');
 
-      nameInput.value = state.profile.name || 'Você';
-      handleInput.value = state.profile.handle || '@burnboxd';
+      if (document.activeElement !== nameInput) nameInput.value = state.profile.name || 'Você';
+      if (document.activeElement !== handleInput) handleInput.value = state.profile.handle || '@burnboxd';
+      const bioInput = document.getElementById('profile-bio-input');
+      if (bioInput && document.activeElement !== bioInput) bioInput.value = state.profile.bio || '';
 
       const initials = (state.profile.name || 'BB').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
       const box = document.getElementById('profile-avatar-box');
@@ -3989,14 +4044,25 @@
       reader.readAsDataURL(file);
     }
 
-    function saveProfileMeta() {
+    let profileSaveTimer = null;
+    function queueProfileSave() {
+      const hint = document.getElementById('profile-save-hint');
+      if (hint) hint.textContent = 'Salvando na nuvem…';
+      clearTimeout(profileSaveTimer);
+      profileSaveTimer = setTimeout(() => saveProfileMeta(true), 700);
+    }
+
+    function saveProfileMeta(silent) {
       state.profile.name = document.getElementById('profile-name-input').value.trim() || 'Você';
       let h = document.getElementById('profile-handle-input').value.trim() || '@burnboxd';
       if (!h.startsWith('@')) h = '@' + h;
       state.profile.handle = h;
+      const bioInput = document.getElementById('profile-bio-input');
+      if (bioInput) state.profile.bio = bioInput.value.trim().slice(0, 160);
       saveState();
-      renderProfile();
-      toast('Perfil salvo!');
+      const hint = document.getElementById('profile-save-hint');
+      if (hint) hint.textContent = 'Salvo na nuvem ✓';
+      if (!silent) { renderProfile(); toast('Perfil salvo!'); }
     }
 
     // =========================================================================
@@ -4059,6 +4125,7 @@
         handle: state.profile.handle || '@burnboxd',
         handleLower: (state.profile.handle || '@burnboxd').toLowerCase(),
         avatar: (state.profile.avatar && state.profile.avatar.length < 700000) ? state.profile.avatar : '',
+        bio: state.profile.bio || '',
         logs: state.logs,
         activePack: state.activePack,
         following: state.following,
@@ -4092,7 +4159,7 @@
           const localIsDefault = !state.updatedAt && (!state.profile.name || state.profile.name === 'Você');
           if (localIsDefault || (d.updatedAt || 0) >= (state.updatedAt || 0)) {
             cloud.applying = true;
-            if (d.name || d.handle) state.profile = { name: d.name || 'Você', handle: d.handle || '@burnboxd', avatar: d.avatar || '' };
+            if (d.name || d.handle) state.profile = { name: d.name || 'Você', handle: d.handle || '@burnboxd', avatar: d.avatar || '', bio: d.bio || '' };
             if (Array.isArray(d.logs)) state.logs = d.logs;
             if (d.activePack) state.activePack = d.activePack;
             if (Array.isArray(d.following)) state.following = d.following;
@@ -4139,6 +4206,7 @@
             name: u.name || 'Sem nome',
             handle: u.handle || '@burnboxd',
             avatar: u.avatar || '',
+            bio: u.bio || '',
             packId: ap.packId || (last && last.packId) || 'camel-blue',
             smoked: typeof ap.smoked === 'number' ? ap.smoked : 0,
             total: ap.total || 20,
