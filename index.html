@@ -5128,6 +5128,12 @@
       setup3DPackTouch();
       renderAll();
       initCloud();
+      // Fontes das marcas: força carregar e redesenha quando prontas (senão cai pra Helvetica)
+      if (document.fonts && document.fonts.load) {
+        const fams = ['Bodoni Moda','Oswald','Cinzel','Archivo Black','Barlow Condensed','Playfair Display','EB Garamond','Exo 2','Rubik','Libre Baskerville','PT Sans','Josefin Sans','Raleway','Chakra Petch','Alfa Slab One','Montserrat'];
+        Promise.all(fams.map(f => document.fonts.load('900 20px "' + f + '"').catch(() => {})))
+          .then(() => { renderAll(); if (state.modalPackId) render3DPackFaces(state.packs.find(x => x.id === state.modalPackId) || state.packs[0]); });
+      }
     });
   </script>
 </body>
