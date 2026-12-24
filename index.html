@@ -1114,7 +1114,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">Catálogo Oficial</h2>
-            <p class="section-sub">88 maços no catálogo • Toque para loggar ou criar Story</p>
+            <p class="section-sub">94 maços no catálogo • Toque para loggar ou criar Story</p>
           </div>
           <button type="button" class="btn-primary-red" style="padding: 9px 12px; font-size: 12px;" onclick="openNewPackModal()">+ Maço</button>
         </div>
@@ -2525,6 +2525,12 @@
       { id: 'camel-kretek-menthol', brand: 'Camel', variant: 'Kretek Menthol', category: 'Cápsula', price: 12.0, sideBg: '#052E2B', topBg: '#052E2B' },
       { id: 'camel-kretek-berry', brand: 'Camel', variant: 'Kretek Berry', category: 'Cápsula', price: 12.0, sideBg: '#2B0918', topBg: '#2B0918' },
       { id: 'lm-kretek', brand: 'L&M', variant: 'Kretek', category: 'Cápsula', price: 12.0, sideBg: '#1C1411', topBg: '#1C1411' },
+      { id: 'lucky-wild-mix', brand: 'Lucky Strike', variant: 'Wild Mix', category: 'Cápsula', price: 12.5, sideBg: '#2A0A3A', topBg: '#2A0A3A', capsules: ['#EC4899','#8B5CF6'] },
+      { id: 'lucky-double-frost', brand: 'Lucky Strike', variant: 'Double Frost', category: 'Cápsula', price: 12.5, sideBg: '#0B2A3A', topBg: '#0B2A3A', capsules: ['#22D3EE','#34D399'] },
+      { id: 'lucky-twist-mix', brand: 'Lucky Strike', variant: 'Twist Mix', category: 'Cápsula', price: 12.5, sideBg: '#101115', topBg: '#101115', capsules: ['#FACC15','#22C55E'] },
+      { id: 'lucky-red-mix', brand: 'Lucky Strike', variant: 'Red Mix', category: 'Cápsula', price: 12.5, sideBg: '#2A0A0A', topBg: '#2A0A0A', capsules: ['#EF4444','#F97316'] },
+      { id: 'lucky-blue-click', brand: 'Lucky Strike', variant: 'Blue Click', category: 'Cápsula', price: 12.0, sideBg: '#0A1A3A', topBg: '#0A1A3A', capsules: ['#38BDF8'] },
+      { id: 'lucky-fresh-double-ice-x', brand: 'Lucky Strike', variant: 'Fresh Double Ice X', category: 'Cápsula', price: 12.5, sideBg: '#062A2A', topBg: '#062A2A', capsules: ['#2DD4BF','#67E8F9'] },
       { id: 'lucky-melancia', brand: 'Lucky Strike', variant: 'Melancia', category: 'Cápsula', price: 12.0, sideBg: '#180B12', topBg: '#180B12' },
       { id: 'vila-rica', brand: 'Vila Rica', variant: 'Filtro', category: 'Cápsula', price: 12.0, sideBg: '#991B1B', topBg: '#991B1B' },
       { id: 'ouro-fino', brand: 'Ouro Fino', variant: 'Original', category: 'Cápsula', price: 12.0, sideBg: '#B45309', topBg: '#B45309' },
@@ -2571,6 +2577,12 @@
       'camel-kretek-menthol': { bg:['#052E2B','#021716'], ink:'#FFFFFF', accent:'#34D399', caps:[] },
       'camel-kretek-berry': { bg:['#2B0918','#17040D'], ink:'#FFFFFF', accent:'#F43F5E', caps:[] },
       'lm-kretek': { bg:['#1C1411','#0E0A08'], chev:['#7C2D12','#D97706'], ink:'#FFFFFF', accent:'#D97706', caps:[] },
+      'lucky-wild-mix': { bg:['#2A0A3A','#170524'], chev:['#EC4899','#8B5CF6'], ink:'#FFFFFF', accent:'#EC4899', caps:['#EC4899','#8B5CF6'] },
+      'lucky-double-frost': { bg:['#0B2A3A','#071A26'], chev:['#22D3EE','#34D399'], ink:'#FFFFFF', accent:'#22D3EE', caps:['#22D3EE','#34D399'] },
+      'lucky-twist-mix': { bg:['#101115','#050506'], chev:['#FACC15','#22C55E'], ink:'#FFFFFF', accent:'#FACC15', caps:['#FACC15','#22C55E'] },
+      'lucky-red-mix': { bg:['#2A0A0A','#170505'], chev:['#EF4444','#F97316'], ink:'#FFFFFF', accent:'#EF4444', caps:['#EF4444','#F97316'] },
+      'lucky-blue-click': { bg:['#0A1A3A','#050F24'], chev:['#38BDF8','#2563EB'], ink:'#FFFFFF', accent:'#38BDF8', caps:['#38BDF8'] },
+      'lucky-fresh-double-ice-x': { bg:['#062A2A','#031A1A'], chev:['#2DD4BF','#67E8F9'], ink:'#FFFFFF', accent:'#2DD4BF', caps:['#2DD4BF','#67E8F9'] },
       'lucky-melancia': { bg:['#180B12','#0D0509'], chev:['#F43F5E','#10B981'], ink:'#FFFFFF', accent:'#10B981', caps:['#F43F5E','#10B981'] },
       'vila-rica': { bg:['#991B1B','#5C0E0E'], ink:'#FFFFFF', accent:'#D4AF37', caps:[] },
       'ouro-fino': { bg:['#B45309','#7C3A06'], ink:'#FFFFFF', accent:'#FDE047', caps:[] },
@@ -3129,7 +3141,7 @@
             <polygon points="0,0 200,0 200,114 100,62 0,114" fill="#D9C38C"/>
             ${taxStamp}
             <g transform="translate(0, ${yShift})">
-              <path d="M86,91 L94,85 L100,90 L106,85 L114,91 L110,104 L90,104 Z" fill="#B69645"/>
+              <g transform="translate(100, 96)"><path d="M-15,-5 L-7,-11 L0,-6 L7,-11 L15,-5 L11,8 L-11,8 Z" fill="#C59B27"/><circle cx="0" cy="1" r="5.5" fill="#8B1E1E"/><text y="3.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="6.5" fill="#FFFFFF">PM</text></g>
               <text x="100" y="150" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="31" letter-spacing="-1" fill="#9E8036">Marlboro</text>
               <text x="100" y="172" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="10.5" letter-spacing="3.5" fill="#B69645">GOLD</text>
             </g>
@@ -3144,10 +3156,9 @@
             <polyline points="0,112 100,60 200,112" fill="none" stroke="#00B4D8" stroke-width="3.5"/>
             ${taxStamp}
             <g transform="translate(0, ${yShift})">
-              <circle cx="100" cy="100" r="21" fill="#0077B6" opacity="0.45"/>
-              <circle cx="100" cy="100" r="14" fill="#00B4D8"/>
-              <circle cx="95" cy="95" r="4" fill="#E0F7FA"/>
-              <text x="100" y="152" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="29" letter-spacing="-0.8" fill="#FFFFFF">Marlboro</text>
+<g transform="translate(100, 96)"><path d="M-15,-5 L-7,-11 L0,-6 L7,-11 L15,-5 L11,8 L-11,8 Z" fill="#C59B27"/><circle cx="0" cy="1" r="5.5" fill="#8B1E1E"/><text y="3.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="6.5" fill="#FFFFFF">PM</text></g>
+              <circle cx="152" cy="168" r="7" fill="#00B4D8"/><circle cx="150" cy="166" r="2" fill="#E0F7FA"/>
+              <text x="100" y="152" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="31" letter-spacing="-1" fill="#FFFFFF">Marlboro</text>
               <text x="100" y="173" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="10" letter-spacing="2.5" fill="#38BDF8">ICE BLAST</text>
             </g>
             ${anvisa}
@@ -3605,7 +3616,7 @@
         packId: pack.id,
         type: finished ? 'pack' : 'single',
         units: 1,
-        rating: 4.5,
+        rating: 0,
         favorite: false,
         review: finished ? `Maço de ${pack.brand} ${pack.variant} finalizado!` : '',
         timestamp: Date.now()
@@ -4389,7 +4400,7 @@
         '<div class="weekly-label">Favoritos</div>' + grid(favs) +
         '<div class="weekly-label" style="margin-top:16px;">Maços fumados (' + packs.length + ')</div>' + grid(packs) +
         '<div class="weekly-label" style="margin-top:16px;">Diário (' + logs.length + ')</div>' +
-        (logs.length ? logs.slice().sort((a,b)=>b.ts-a.ts).map(l => { const pk = state.packs.find(x=>x.id===l.packId); return '<div style="padding:10px 0;border-bottom:1px solid #222;"><b>' + esc(pk ? pk.brand + ' ' + pk.variant : l.packId) + '</b> <span style="color:#00E054;">' + '★'.repeat(Math.floor(l.rating||0)) + '</span>' + (l.review ? '<div style="color:#D4D4DC;font-size:12px;">' + esc(l.review) + '</div>' : '') + '</div>'; }).join('') : '<p class="section-sub">Sem logs.</p>') +
+        (logs.length ? logs.slice().sort((a,b)=>(b.timestamp||b.ts||0)-(a.timestamp||a.ts||0)).map(l => { const pk = state.packs.find(x=>x.id===l.packId); return '<div style="padding:10px 0;border-bottom:1px solid #222;"><b>' + esc(pk ? pk.brand + ' ' + pk.variant : l.packId) + '</b> <span style="color:#00E054;">' + '★'.repeat(Math.floor(l.rating||0)) + '</span>' + (l.review ? '<div style="color:#D4D4DC;font-size:12px;">' + esc(l.review) + '</div>' : '') + '</div>'; }).join('') : '<p class="section-sub">Sem logs.</p>') +
         '<div class="weekly-label" style="margin-top:16px;">Reviews (' + reviews.length + ')</div>' +
         (reviews.length ? reviews.map(l => '<p style="color:#D4D4DC;font-size:12px;padding:6px 0;">' + esc(l.review) + '</p>').join('') : '<p class="section-sub">Sem reviews.</p>');
     }
