@@ -1067,7 +1067,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">Catálogo Oficial</h2>
-            <p class="section-sub">12 marcas oficiais • Toque para loggar ou criar Story</p>
+            <p class="section-sub">62 maços no catálogo • Toque para loggar ou criar Story</p>
           </div>
           <button type="button" class="btn-primary-red" style="padding: 9px 12px; font-size: 12px;" onclick="openNewPackModal()">+ Maço</button>
         </div>
@@ -1155,9 +1155,10 @@
           </div>
           <p class="section-sub" style="margin-top:6px;">Crie uma conta para não perder seus dados ao trocar de celular ou limpar o navegador. Sem conta, funciona do mesmo jeito neste aparelho.</p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-            <button type="button" class="btn-primary-red" style="padding:10px;font-size:12px;" onclick="authEmailPassword()">Criar conta / Entrar</button>
+            <button type="button" id="auth-btn" class="btn-primary-red" style="padding:10px;font-size:12px;" onclick="authEmailPassword()">Criar conta / Entrar</button>
             <button type="button" class="btn-secondary-dark" style="padding:10px;font-size:12px;" onclick="syncNow()">Sincronizar agora</button>
           </div>
+          <p id="auth-feedback" class="section-sub" style="margin-top:8px;min-height:16px;font-weight:700;"></p>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
@@ -1374,7 +1375,7 @@
     }
 
     // =========================================================================
-    // 2. CATÁLOGO OFICIAL DE 12 MARCAS CLÁSSICAS
+    // 2. CATÁLOGO DE 62 MAÇOS FAMOSOS NO BRASIL
     // =========================================================================
     const DEFAULT_PACKS = [
       {
@@ -1519,6 +1520,607 @@
         topBg: '#5A1313',
         accentHex: '#5A1313',
         specs: '16 cigarros • Filter Kretek',
+        customPhoto: ''
+      }
+,
+      {
+        id: 'marlboro-double-ice',
+        brand: 'Marlboro',
+        variant: 'Double Ice',
+        category: 'Mentolados',
+        capacity: 20,
+        sideBg: '#DCEFF7',
+        topBg: '#DCEFF7',
+        accentHex: '#1D7FB8',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'marlboro-black-menthol',
+        brand: 'Marlboro',
+        variant: 'Black Menthol',
+        category: 'Mentolados',
+        capacity: 20,
+        sideBg: '#17181C',
+        topBg: '#17181C',
+        accentHex: '#2E9E6B',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'derby-azul',
+        brand: 'Derby',
+        variant: 'Azul',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#1B4F9C',
+        topBg: '#1B4F9C',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'derby-vermelho',
+        brand: 'Derby',
+        variant: 'Vermelho',
+        category: 'Fortes',
+        capacity: 20,
+        sideBg: '#B91C1C',
+        topBg: '#B91C1C',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'derby-prata',
+        brand: 'Derby',
+        variant: 'Prata',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#D7DBE0',
+        topBg: '#D7DBE0',
+        accentHex: '#5B6470',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'hollywood-azul',
+        brand: 'Hollywood',
+        variant: 'Azul',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#14418F',
+        topBg: '#14418F',
+        accentHex: '#F2C230',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'hollywood-vermelho',
+        brand: 'Hollywood',
+        variant: 'Vermelho',
+        category: 'Fortes',
+        capacity: 20,
+        sideBg: '#A31621',
+        topBg: '#A31621',
+        accentHex: '#F2C230',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'hollywood-menthol',
+        brand: 'Hollywood',
+        variant: 'Menthol',
+        category: 'Mentolados',
+        capacity: 20,
+        sideBg: '#0E6B4F',
+        topBg: '#0E6B4F',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'free-azul',
+        brand: 'Free',
+        variant: 'Azul',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#2E6FB7',
+        topBg: '#2E6FB7',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'carlton-azul',
+        brand: 'Carlton',
+        variant: 'Azul',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#1D3E8F',
+        topBg: '#1D3E8F',
+        accentHex: '#C9A227',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'minister-original',
+        brand: 'Minister',
+        variant: 'Original',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#7A1E1E',
+        topBg: '#7A1E1E',
+        accentHex: '#E8D9B0',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'continental-original',
+        brand: 'Continental',
+        variant: 'Original',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#8C2B1B',
+        topBg: '#8C2B1B',
+        accentHex: '#F0E0B6',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'plaza-original',
+        brand: 'Plaza',
+        variant: 'Original',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#205C40',
+        topBg: '#205C40',
+        accentHex: '#E8D9B0',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'dallas-original',
+        brand: 'Dallas',
+        variant: 'Original',
+        category: 'Fortes',
+        capacity: 20,
+        sideBg: '#5B3A1E',
+        topBg: '#5B3A1E',
+        accentHex: '#E8C87A',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'mustang-original',
+        brand: 'Mustang',
+        variant: 'Original',
+        category: 'Fortes',
+        capacity: 20,
+        sideBg: '#22252B',
+        topBg: '#22252B',
+        accentHex: '#C0392B',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'lucky-strike-blue',
+        brand: 'Lucky Strike',
+        variant: 'Blue',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#1D4E9E',
+        topBg: '#1D4E9E',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'lucky-strike-silver',
+        brand: 'Lucky Strike',
+        variant: 'Silver',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#C9CED6',
+        topBg: '#C9CED6',
+        accentHex: '#8A1F2D',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'camel-silver',
+        brand: 'Camel',
+        variant: 'Silver',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#D9DDE2',
+        topBg: '#D9DDE2',
+        accentHex: '#8A6D2F',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'camel-activate-double',
+        brand: 'Camel',
+        variant: 'Activate Double',
+        category: 'Mentolados',
+        capacity: 20,
+        sideBg: '#173F35',
+        topBg: '#173F35',
+        accentHex: '#37B6A2',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'winston-blue',
+        brand: 'Winston',
+        variant: 'Blue',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#1D4E9E',
+        topBg: '#1D4E9E',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'winston-silver',
+        brand: 'Winston',
+        variant: 'Silver',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#C9CED6',
+        topBg: '#C9CED6',
+        accentHex: '#44546A',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'chesterfield-red',
+        brand: 'Chesterfield',
+        variant: 'Red',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#A31621',
+        topBg: '#A31621',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'chesterfield-blue',
+        brand: 'Chesterfield',
+        variant: 'Blue',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#1D4E9E',
+        topBg: '#1D4E9E',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'chesterfield-activate',
+        brand: 'Chesterfield',
+        variant: 'Activate',
+        category: 'Mentolados',
+        capacity: 20,
+        sideBg: '#123B2A',
+        topBg: '#123B2A',
+        accentHex: '#2E9E6B',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'kent-blue',
+        brand: 'Kent',
+        variant: 'Blue',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#2E6FB7',
+        topBg: '#2E6FB7',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'kent-silver',
+        brand: 'Kent',
+        variant: 'Silver',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#D7DBE0',
+        topBg: '#D7DBE0',
+        accentHex: '#2E6FB7',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'dunhill-blue',
+        brand: 'Dunhill',
+        variant: 'Blue',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#16294D',
+        topBg: '#16294D',
+        accentHex: '#C9A227',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'parliament-silver',
+        brand: 'Parliament',
+        variant: 'Silver',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#D7DBE0',
+        topBg: '#D7DBE0',
+        accentHex: '#16294D',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'rothmans-red',
+        brand: 'Rothmans',
+        variant: 'Red',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#A31621',
+        topBg: '#A31621',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'pall-mall-red',
+        brand: 'Pall Mall',
+        variant: 'Red',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#A31621',
+        topBg: '#A31621',
+        accentHex: '#E8D9B0',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'pall-mall-blue',
+        brand: 'Pall Mall',
+        variant: 'Blue',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#1D4E9E',
+        topBg: '#1D4E9E',
+        accentHex: '#E8D9B0',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'pall-mall-click',
+        brand: 'Pall Mall',
+        variant: 'Click',
+        category: 'Mentolados',
+        capacity: 20,
+        sideBg: '#0E4D3C',
+        topBg: '#0E4D3C',
+        accentHex: '#7FD1B9',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'benson-hedges-gold',
+        brand: 'Benson & Hedges',
+        variant: 'Gold',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#C9A227',
+        topBg: '#C9A227',
+        accentHex: '#3A2E10',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'jps-red',
+        brand: 'John Player Special',
+        variant: 'Red',
+        category: 'Fortes',
+        capacity: 20,
+        sideBg: '#17181C',
+        topBg: '#17181C',
+        accentHex: '#C0392B',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'davidoff-classic',
+        brand: 'Davidoff',
+        variant: 'Classic',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#F2EFE6',
+        topBg: '#F2EFE6',
+        accentHex: '#8A6D2F',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'davidoff-gold',
+        brand: 'Davidoff',
+        variant: 'Gold',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#E8D9B0',
+        topBg: '#E8D9B0',
+        accentHex: '#8A6D2F',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'vogue-menthe',
+        brand: 'Vogue',
+        variant: 'Menthe',
+        category: 'Mentolados',
+        capacity: 20,
+        sideBg: '#DFF2EA',
+        topBg: '#DFF2EA',
+        accentHex: '#0E6B4F',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'esse-menthol',
+        brand: 'Esse',
+        variant: 'Menthol',
+        category: 'Mentolados',
+        capacity: 20,
+        sideBg: '#EAF4EF',
+        topBg: '#EAF4EF',
+        accentHex: '#2E9E6B',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'djarum-black',
+        brand: 'Djarum',
+        variant: 'Black',
+        category: 'Fortes',
+        capacity: 16,
+        sideBg: '#17181C',
+        topBg: '#17181C',
+        accentHex: '#C9A227',
+        specs: '16 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'djarum-super',
+        brand: 'Djarum',
+        variant: 'Super',
+        category: 'Fortes',
+        capacity: 12,
+        sideBg: '#7A1E1E',
+        topBg: '#7A1E1E',
+        accentHex: '#E8C87A',
+        specs: '12 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'gudang-garam-surya',
+        brand: 'Gudang Garam',
+        variant: 'Surya',
+        category: 'Fortes',
+        capacity: 16,
+        sideBg: '#8C2B1B',
+        topBg: '#8C2B1B',
+        accentHex: '#F2C230',
+        specs: '16 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'sobranie-black',
+        brand: 'Sobranie',
+        variant: 'Black Russian',
+        category: 'Fortes',
+        capacity: 20,
+        sideBg: '#17181C',
+        topBg: '#17181C',
+        accentHex: '#C9A227',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'eight-original',
+        brand: 'Eight',
+        variant: 'Original',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#B91C1C',
+        topBg: '#B91C1C',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'gift-original',
+        brand: 'Gift',
+        variant: 'Original',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#205C40',
+        topBg: '#205C40',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'san-marino-original',
+        brand: 'San Marino',
+        variant: 'Original',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#1D4E9E',
+        topBg: '#1D4E9E',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'fox-original',
+        brand: 'Fox',
+        variant: 'Original',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#C65A1E',
+        topBg: '#C65A1E',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'palermo-original',
+        brand: 'Palermo',
+        variant: 'Original',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#5B2A6E',
+        topBg: '#5B2A6E',
+        accentHex: '#E8D9B0',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'classic-original',
+        brand: 'Classic',
+        variant: 'Original',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#7A1E1E',
+        topBg: '#7A1E1E',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'hudson-original',
+        brand: 'Hudson',
+        variant: 'Original',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#2B3A55',
+        topBg: '#2B3A55',
+        accentHex: '#E8C87A',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'broadway-original',
+        brand: 'Broadway',
+        variant: 'Original',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#8C2B1B',
+        topBg: '#8C2B1B',
+        accentHex: '#FFFFFF',
+        specs: '20 cigarros • Box',
         customPhoto: ''
       }
     ];
@@ -1943,6 +2545,7 @@
         if (saved) {
           const data = JSON.parse(saved);
           state.packs = Array.isArray(data.packs) && data.packs.length ? data.packs : [...DEFAULT_PACKS];
+          DEFAULT_PACKS.forEach(dp => { if (!state.packs.some(x => x.id === dp.id)) state.packs.push(dp); });
           state.logs = Array.isArray(data.logs) ? data.logs : [];
           state.friends = [];
           state.profile = data.profile || { name: 'Você', handle: '@burnboxd', avatar: '' };
@@ -3160,32 +3763,50 @@
       renderFriends();
     }
 
+    function setAuthFeedback(msg, ok) {
+      const el = document.getElementById('auth-feedback');
+      if (el) {
+        el.textContent = msg;
+        el.style.color = ok ? '#2E9E6B' : 'var(--vibrant)';
+      }
+      toast(msg);
+    }
+
     function authEmailPassword() {
       const email = document.getElementById('auth-email').value.trim();
       const pass = document.getElementById('auth-pass').value;
-      if (!email || !pass) { toast('Preencha e-mail e senha'); return; }
-      if (pass.length < 6) { toast('Senha precisa de pelo menos 6 caracteres'); return; }
-      if (!cloud.auth) { toast('Ainda conectando na nuvem…'); return; }
+      const btn = document.getElementById('auth-btn');
+      if (!email || !pass) { setAuthFeedback('Preencha e-mail e senha primeiro.'); return; }
+      if (pass.length < 6) { setAuthFeedback('Senha precisa de pelo menos 6 caracteres.'); return; }
+      if (!cloud.auth) { setAuthFeedback('Ainda conectando na nuvem, tenta de novo em uns segundos.'); return; }
+      btn.disabled = true;
+      btn.textContent = 'Criando conta…';
+      setAuthFeedback('Criando sua conta…', true);
+      const done = () => { btn.disabled = false; btn.textContent = 'Criar conta / Entrar'; };
       const cred = firebase.auth.EmailAuthProvider.credential(email, pass);
       const user = cloud.auth.currentUser;
       const link = (user && user.isAnonymous)
         ? user.linkWithCredential(cred)
         : cloud.auth.createUserWithEmailAndPassword(email, pass);
       link.then(() => {
+        done();
         setCloudStatus('Conta conectada', true);
         pushCloud();
-        toast('Conta criada! Seus dados estão salvos nela.');
+        setAuthFeedback('Conta criada! Seus dados estão salvos nela.', true);
       }).catch(err => {
         if (err.code === 'auth/email-already-in-use' || err.code === 'auth/credential-already-in-use') {
+          setAuthFeedback('Esse e-mail já tem conta, entrando…', true);
           cloud.auth.signInWithEmailAndPassword(email, pass)
-            .then(() => toast('Entrou na sua conta!'))
-            .catch(() => toast('Senha incorreta para esse e-mail'));
+            .then(() => { done(); setAuthFeedback('Entrou na sua conta!', true); })
+            .catch(() => { done(); setAuthFeedback('Senha incorreta para esse e-mail.'); });
         } else if (err.code === 'auth/invalid-email') {
-          toast('E-mail inválido');
+          done(); setAuthFeedback('E-mail inválido, confere aí.');
         } else if (err.code === 'auth/weak-password') {
-          toast('Senha fraca: use pelo menos 6 caracteres');
+          done(); setAuthFeedback('Senha fraca: use pelo menos 6 caracteres.');
+        } else if (err.code === 'auth/network-request-failed') {
+          done(); setAuthFeedback('Sem internet pra criar a conta. Tenta de novo.');
         } else {
-          toast('Não deu: ' + (err.code || 'erro desconhecido'));
+          done(); setAuthFeedback('Não deu: ' + (err.code || 'erro desconhecido'));
         }
       });
     }
