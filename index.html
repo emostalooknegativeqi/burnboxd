@@ -2362,6 +2362,18 @@
         customPhoto: ''
       },
       {
+        id: 'marlboro-summer-fusion',
+        brand: 'Marlboro',
+        variant: 'Vista Summer Fusion',
+        category: 'Mentolados',
+        capacity: 20,
+        sideBg: '#0A0D18',
+        topBg: '#0A0D18',
+        accentHex: '#F43F5E',
+        specs: '20 cigarros • Box',
+        customPhoto: ''
+      },
+      {
         id: 'marlboro-kretek-mint',
         brand: 'Marlboro',
         variant: 'Kretek Mint',
@@ -2510,128 +2522,322 @@
     // Capa própria por marca/variante para os maços sem case artesanal acima:
     // layout característico (chevron Marlboro, alvo Lucky Strike, camelo,
     // faixa diagonal, superslim, kretek) nas cores oficiais de cada variante.
+    // Especificação visual por maço (fundo em gradiente, elemento principal, cápsulas)
+    const PACK_ART = {
+      'marlboro-red': { bg:['#FFFFFF','#F1EDE4'], chev:['#D4001A','#A80014'], ink:'#141414', accent:'#D4001A', caps:[] },
+      'marlboro-gold': { bg:['#FFFFFF','#F5EFE0'], chev:['#DFBE74','#B38B3F'], ink:'#9E7B32', accent:'#D4AF37', caps:[] },
+      'marlboro-summer-fusion': { bg:['#0A0D18','#111827'], chev:['#10B981','#F43F5E'], ink:'#FFFFFF', accent:'#F43F5E', caps:['#F43F5E','#10B981'], vista:1 },
+      'marlboro-ice-blast': { bg:['#071324','#030812'], chev:['#0077C8','#00A8E8'], ink:'#FFFFFF', accent:'#00E5FF', caps:['#00E5FF'] },
+      'marlboro-double-ice': { bg:['#050E1C','#02060D'], chev:['#1D4ED8','#00B4D8'], ink:'#FFFFFF', accent:'#38BDF8', caps:['#38BDF8','#0077C8'] },
+      'marlboro-black-menthol': { bg:['#09090B','#000000'], chev:['#1C1C21','#101014'], ink:'#FFFFFF', accent:'#00C853', caps:['#00C853'] },
+      'marlboro-blue-ice': { bg:['#08172E','#040B17'], chev:['#1E40AF','#2563EB'], ink:'#FFFFFF', accent:'#60A5FA', caps:[] },
+      'marlboro-vista-purple-mix': { bg:['#160924','#090312'], chev:['#7E22CE','#C026D3'], ink:'#FFFFFF', accent:'#A855F7', caps:['#A855F7'], vista:1 },
+      'marlboro-fresh-mint': { bg:['#FFFFFF','#ECFDF5'], chev:['#10B981','#047857'], ink:'#064E3B', accent:'#10B981', caps:['#10B981'] },
+      'marlboro-ice-burst': { bg:['#071B2E','#030C17'], chev:['#0284C7','#0E7490'], ink:'#FFFFFF', accent:'#22D3EE', caps:['#22D3EE'] },
+      'marlboro-filter-plus': { bg:['#F8FAFC','#E8EDF3'], chev:['#D4001A','#A80014'], ink:'#0F172A', accent:'#94A3B8', caps:[] },
+      'marlboro-red-selection': { bg:['#8B0015','#59000D'], chev:['#B91C1C','#7F1D1D'], ink:'#FFFFFF', accent:'#D4AF37', caps:[], selection:1 },
+      'marlboro-gold-selection': { bg:['#9E7B32','#6B511E'], chev:['#C9A659','#9E7B32'], ink:'#FFFFFF', accent:'#FEF3C7', caps:[], selection:1 },
+      'marlboro-blue-selection': { bg:['#172554','#0B132B'], chev:['#1D4ED8','#172554'], ink:'#FFFFFF', accent:'#CBD5E1', caps:[], selection:1 },
+      'marlboro-vista-double-burst': { bg:['#091322','#040812'], chev:['#0891B2','#059669'], ink:'#FFFFFF', accent:'#06B6D4', caps:['#06B6D4','#10B981'], vista:1 },
+      'marlboro-vista-double-fusion': { bg:['#1A0B29','#0B0414'], chev:['#E11D48','#7E22CE'], ink:'#FFFFFF', accent:'#F43F5E', caps:['#F43F5E','#A855F7'], vista:1 },
+      'marlboro-forest-fusion': { bg:['#041F11','#020F08'], chev:['#15803D','#065F46'], ink:'#FFFFFF', accent:'#22C55E', caps:['#22C55E','#C084FC'], vista:1 },
+      'marlboro-tropical-fusion': { bg:['#270E04','#120501'], chev:['#F97316','#B45309'], ink:'#FFFFFF', accent:'#FB923C', caps:['#FB923C','#22D3EE'], vista:1 },
+      'marlboro-kretek-mint': { bg:['#1C1613','#0C0908'], chev:['#0D9488','#115E59'], ink:'#FAFAF9', accent:'#D97706', caps:['#14B8A6'] },
+      'lucky-strike-red': { bg:['#F5F3EE','#EAE6DA'], chev:['#D91E2A','#B91C1C'], ink:'#1C1C1E', accent:'#C5A059', caps:[] },
+      'lucky-strike-blue': { bg:['#F5F3EE','#EAE6DA'], chev:['#1D4ED8','#1E3A8A'], ink:'#1C1C1E', accent:'#94A3B8', caps:[] },
+      'lucky-strike-silver': { bg:['#E2E8F0','#CBD5E1'], chev:['#64748B','#475569'], ink:'#334155', accent:'#94A3B8', caps:[] },
+      'lucky-double-click': { bg:['#0D1117','#05070A'], chev:['#111827','#0B0F16'], ink:'#FFFFFF', accent:'#00C853', caps:['#22C55E','#06B6D4'] },
+      'lucky-strike-fresh-ice': { bg:['#06283D','#031521'], chev:['#0284C7','#0369A1'], ink:'#FFFFFF', accent:'#BAE6FD', caps:['#38BDF8'] },
+      'lucky-strike-fresh-mint-x': { bg:['#04291E','#02140F'], chev:['#059669','#047857'], ink:'#FFFFFF', accent:'#6EE7B7', caps:['#10B981'] },
+      'lucky-strike-purple-mix': { bg:['#1B0B2E','#0E051A'], chev:['#7E22CE','#581C87'], ink:'#FFFFFF', accent:'#D8B4FE', caps:['#C084FC'] },
+      'camel-blue': { bg:['#90C6E3','#DFF1FA'], chev:['#1D4ED8','#1E40AF'], ink:'#1D4ED8', accent:'#D97706', caps:[] },
+      'camel-yellow': { bg:['#FDE047','#D99B04'], chev:['#4A2508','#451A03'], ink:'#4A2508', accent:'#B45309', caps:[] },
+      'camel-silver': { bg:['#E2E8F0','#CBD5E1'], chev:['#1E3A8A','#172554'], ink:'#1E3A8A', accent:'#475569', caps:[] },
+      'camel-activate-double': { bg:['#1E0B36','#0E041C'], chev:['#7E22CE','#581C87'], ink:'#FFFFFF', accent:'#C084FC', caps:['#A855F7','#22D3EE'] },
+      'camel-double-mint': { bg:['#042F2E','#021A19'], chev:['#0F766E','#134E4A'], ink:'#FFFFFF', accent:'#34D399', caps:['#10B981','#38BDF8'] },
+      'derby-azul': { bg:['#0077C8','#00529B'], ink:'#FFFFFF', accent:'#38BDF8', caps:[] },
+      'derby-vermelho': { bg:['#D91E2A','#991B1B'], ink:'#FFFFFF', accent:'#FBBF24', caps:[] },
+      'derby-prata': { bg:['#CBD5E1','#94A3B8'], ink:'#00529B', accent:'#0284C7', caps:[] },
+      'hollywood-vermelho': { bg:['#B91C1C','#7F1D1D'], ink:'#FFFFFF', accent:'#D4AF37', caps:[] },
+      'hollywood-azul': { bg:['#1D4ED8','#1E3A8A'], ink:'#FFFFFF', accent:'#38BDF8', caps:[] },
+      'hollywood-menthol': { bg:['#0F172A','#020617'], ink:'#FFFFFF', accent:'#06B6D4', caps:['#22D3EE'] },
+      'dunhill-carlton': { bg:['#172554','#0F172A'], ink:'#FFFFFF', accent:'#D4AF37', caps:[] },
+      'dunhill-blue': { bg:['#1E3A8A','#172554'], ink:'#FFFFFF', accent:'#93C5FD', caps:[] },
+      'dunhill-swiss-blend': { bg:['#0D0D0F','#000000'], ink:'#FFFFFF', accent:'#DC2626', caps:[] },
+      'kent-blue': { bg:['#1E3A8A','#2563EB'], ink:'#FFFFFF', accent:'#93C5FD', caps:[] },
+      'kent-silver': { bg:['#E2E8F0','#CBD5E1'], ink:'#1E3A8A', accent:'#3B82F6', caps:[] },
+      'kent-white': { bg:['#FFFFFF','#F1F5F9'], ink:'#2563EB', accent:'#60A5FA', caps:[] },
+      'chesterfield-red': { bg:['#991B1B','#7F1D1D'], ink:'#FFFFFF', accent:'#FDE68A', caps:[] },
+      'chesterfield-blue': { bg:['#1E3A8A','#172554'], ink:'#FFFFFF', accent:'#93C5FD', caps:[] },
+      'chesterfield-activate': { bg:['#0F172A','#020617'], ink:'#FFFFFF', accent:'#38BDF8', caps:['#38BDF8','#22C55E'] },
+      'lm-red-label': { bg:['#FFFFFF','#F1F5F9'], chev:['#D4001A','#A80014'], ink:'#141414', accent:'#1E3A8A', caps:[] },
+      'lm-blue-label': { bg:['#FFFFFF','#F1F5F9'], chev:['#1D4ED8','#1E3A8A'], ink:'#141414', accent:'#D4001A', caps:[] },
+      'rothmans-global': { bg:['#172554','#0B132B'], ink:'#FFFFFF', accent:'#D4AF37', caps:[] },
+      'rothmans-red': { bg:['#7F1D1D','#450A0A'], ink:'#FFFFFF', accent:'#D4AF37', caps:[] },
+      'winston-classic': { bg:['#D91E2A','#991B1B'], ink:'#FFFFFF', accent:'#D4AF37', caps:[] },
+      'winston-blue': { bg:['#0284C7','#075985'], ink:'#FFFFFF', accent:'#E2E8F0', caps:[] },
+      'winston-silver': { bg:['#F8FAFC','#E2E8F0'], ink:'#1E293B', accent:'#C5A059', caps:[] },
+      'parliament-night': { bg:['#0B1324','#050A14'], ink:'#FFFFFF', accent:'#93C5FD', caps:[] },
+      'parliament-silver': { bg:['#E2E8F0','#CBD5E1'], ink:'#172554', accent:'#64748B', caps:[] },
+      'pall-mall-red': { bg:['#B91C1C','#7F1D1D'], ink:'#FFFFFF', accent:'#FEF3C7', caps:[] },
+      'pall-mall-blue': { bg:['#1D4ED8','#1E3A8A'], ink:'#FFFFFF', accent:'#FFFFFF', caps:[] },
+      'pall-mall-click': { bg:['#0F172A','#020617'], ink:'#FFFFFF', accent:'#22D3EE', caps:['#22D3EE'] },
+      'vogue-menthe': { bg:['#FAF5FF','#EDE9FE'], ink:'#581C87', accent:'#9333EA', caps:['#C084FC'] },
+      'esse-menthol': { bg:['#FFFFFF','#F8FAFC'], ink:'#0F172A', accent:'#06B6D4', caps:['#06B6D4'] },
+      'djarum-black': { bg:['#09090B','#000000'], ink:'#FFFFFF', accent:'#DC2626', caps:[] },
+      'djarum-super': { bg:['#7C2D12','#431407'], ink:'#FEF08A', accent:'#F59E0B', caps:[] },
+      'gudang-garam': { bg:['#7C2D12','#431407'], ink:'#FEF08A', accent:'#F59E0B', caps:[] },
+      'gudang-garam-surya': { bg:['#991B1B','#450A0A'], ink:'#FEF08A', accent:'#FBBF24', caps:[] },
+      'belmont-blue': { bg:['#0369A1','#075985'], ink:'#FFFFFF', accent:'#38BDF8', caps:[] },
+      'hilton-gold-red': { bg:['#991B1B','#7F1D1D'], ink:'#FEF08A', accent:'#EAB308', caps:[] },
+      'eight-original': { bg:['#B91C1C','#7F1D1D'], ink:'#FFFFFF', accent:'#FDE047', caps:[] },
+      'minister-original': { bg:['#7F1D1D','#450A0A'], ink:'#FFFFFF', accent:'#D4AF37', caps:[] },
+      'continental-original': { bg:['#9A3412','#7C2D12'], ink:'#FFFFFF', accent:'#FEF3C7', caps:[] },
+      'plaza-original': { bg:['#A16207','#713F12'], ink:'#FFFFFF', accent:'#FEF08A', caps:[] },
+      'dallas-original': { bg:['#991B1B','#7F1D1D'], ink:'#FFFFFF', accent:'#F8FAFC', caps:[] },
+      'mustang-original': { bg:['#7F1D1D','#450A0A'], ink:'#FFFFFF', accent:'#FFFFFF', caps:[] },
+      'gift-original': { bg:['#09090B','#000000'], ink:'#FFFFFF', accent:'#D4AF37', caps:[] },
+      'san-marino-original': { bg:['#0284C7','#075985'], ink:'#FFFFFF', accent:'#E2E8F0', caps:[] },
+      'free-azul': { bg:['#0284C7','#0369A1'], ink:'#FFFFFF', accent:'#BAE6FD', caps:[] },
+      'carlton-azul': { bg:['#1E40AF','#172554'], ink:'#FFFFFF', accent:'#93C5FD', caps:[] },
+      'fox-original': { bg:['#7C2D12','#431407'], ink:'#FFFFFF', accent:'#F97316', caps:[] },
+      'palermo-original': { bg:['#065F46','#022C22'], ink:'#FFFFFF', accent:'#FDE68A', caps:[] },
+      'classic-original': { bg:['#334155','#0F172A'], ink:'#FFFFFF', accent:'#CBD5E1', caps:[] },
+      'hudson-original': { bg:['#1E3A8A','#0B132B'], ink:'#FFFFFF', accent:'#F59E0B', caps:[] },
+      'broadway-original': { bg:['#581C87','#2E1065'], ink:'#FFFFFF', accent:'#F0ABFC', caps:[] },
+      'benson-hedges-gold': { bg:['#B45309','#78350F'], ink:'#FFFFFF', accent:'#FDE68A', caps:[] },
+      'jps-red': { bg:['#0A0A0A','#000000'], ink:'#FFFFFF', accent:'#D4001A', caps:[] },
+      'davidoff-classic': { bg:['#F8FAFC','#E2E8F0'], ink:'#0F172A', accent:'#94A3B8', caps:[] },
+      'davidoff-gold': { bg:['#FFFBEB','#FEF3C7'], ink:'#78350F', accent:'#D4AF37', caps:[] },
+      'sobranie-black': { bg:['#09090B','#000000'], ink:'#FFFFFF', accent:'#D4AF37', caps:[] }
+    };
+
     function buildGenericPackArt(pack, taxStamp, anvisa, yShift) {
-      const bg = pack.sideBg || '#8B0016';
-      const accent = pack.accentHex || '#FFFFFF';
-      const hex = bg.replace('#', '');
-      const lum = (parseInt(hex.substr(0,2),16)*0.299 + parseInt(hex.substr(2,2),16)*0.587 + parseInt(hex.substr(4,2),16)*0.114) / 255;
-      const dark = lum < 0.55;
-      const ink = dark ? '#FFFFFF' : '#141419';
+      const spec = PACK_ART[pack.id] || {};
+      const bg1 = (spec.bg && spec.bg[0]) || pack.sideBg || '#8B0016';
+      const bg2 = (spec.bg && spec.bg[1]) || bg1;
+      const chev1 = (spec.chev && spec.chev[0]) || pack.accentHex || '#FFFFFF';
+      const chev2 = (spec.chev && spec.chev[1]) || chev1;
+      const accent = spec.accent || pack.accentHex || '#FFFFFF';
+      const ink = spec.ink || '#FFFFFF';
       const brand = esc(pack.brand);
       const variant = esc(pack.variant).toUpperCase();
       const brandSize = pack.brand.length > 14 ? 16 : pack.brand.length > 10 ? 19 : pack.brand.length > 7 ? 23 : 27;
-      const menthol = pack.category === 'Mentolados';
-      const capsules = menthol ? `
-        <g>
-          <circle cx="86" cy="203" r="5" fill="${accent}" stroke="#FFFFFF" stroke-width="1"/>
-          <circle cx="100" cy="203" r="5" fill="#FFFFFF" stroke="${accent}" stroke-width="1"/>
-          <circle cx="114" cy="203" r="5" fill="${accent}" opacity="0.6" stroke="#FFFFFF" stroke-width="1"/>
-        </g>` : '';
-      const ice = menthol ? `
-        <path d="M0,${150 + yShift} L200,${118 + yShift} L200,${212} L0,${212} Z" fill="#FFFFFF" opacity="0.10"/>
-        <path d="M0,${178 + yShift} L200,${146 + yShift} L200,${212} L0,${212} Z" fill="#FFFFFF" opacity="0.08"/>` : '';
+      const gid = 'g' + pack.id.replace(/[^a-z0-9]/gi, '');
+      const caps = spec.caps || [];
+      const capsuleRow = caps.length ? `<g>${caps.map((c, i) => {
+        const cx = 100 + (i - (caps.length - 1) / 2) * 22;
+        return `<circle cx="${cx}" cy="196" r="8" fill="${c}" opacity="0.25"/><circle cx="${cx}" cy="196" r="5.5" fill="${c}" stroke="#FFFFFF" stroke-width="1.2"/><ellipse cx="${cx - 2}" cy="194" rx="2" ry="1.4" fill="#FFFFFF" opacity="0.75"/>`;
+      }).join('')}</g>` : '';
+      const defs = `<defs>
+        <linearGradient id="${gid}bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient>
+        <linearGradient id="${gid}chev" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${chev1}"/><stop offset="100%" stop-color="${chev2}"/></linearGradient>
+        <linearGradient id="${gid}sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#000" stop-opacity="0.22"/><stop offset="18%" stop-color="#fff" stop-opacity="0.10"/><stop offset="50%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.28"/></linearGradient>
+      </defs>`;
+      const base = `${defs}<rect width="200" height="300" fill="url(#${gid}bg)"/>`;
+      const sheen = `<rect width="200" height="212" fill="url(#${gid}sheen)"/><line x1="0" y1="30" x2="200" y2="30" stroke="#000" stroke-width="1" opacity="0.22"/>`;
+      const count = `<text x="100" y="209" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="6" letter-spacing="2.6" fill="${ink}" opacity="0.8">${pack.capacity || 20} CIGARROS</text>`;
+      const crest = (cx, cy, col) => `<g transform="translate(${cx},${cy})"><path d="M-13,-14 L13,-14 L13,2 Q13,14 0,19 Q-13,14 -13,2 Z" fill="none" stroke="${col}" stroke-width="1.8"/><path d="M-7,6 L-7,-7 L0,2 L7,-7 L7,6" fill="none" stroke="${col}" stroke-width="2"/><circle cx="0" cy="-10" r="2.2" fill="${accent}"/></g>`;
       let body = '';
 
       if (pack.brand === 'Marlboro') {
-        const base = dark ? bg : '#F7F5EF';
-        const chev = dark ? accent : bg;
-        const selection = pack.variant.includes('Selection');
-        const vista = pack.variant.includes('Vista') || pack.variant.includes('Fusion');
-        body = `
-          <rect width="200" height="300" fill="${base}"/>
-          <rect x="0" y="0" width="10" height="212" fill="#000000" opacity="0.10"/>
-          <rect x="190" y="0" width="10" height="212" fill="#000000" opacity="0.14"/>
-          <polygon points="0,0 200,0 200,64 100,122 0,64" fill="${chev}"/>
-          <polygon points="0,0 100,0 100,122 0,64" fill="#FFFFFF" opacity="0.10"/>
-          <polygon points="0,64 100,122 200,64 200,74 100,132 0,74" fill="${selection ? '#C9A227' : accent}" opacity="0.9"/>
-          <line x1="0" y1="30" x2="200" y2="30" stroke="#000000" stroke-width="1" opacity="0.18"/>
-          ${vista ? `<path d="M0,150 Q50,${128 + yShift} 100,150 T200,150 L200,212 L0,212 Z" fill="${accent}" opacity="0.20"/>
-          <path d="M0,172 Q50,${150 + yShift} 100,172 T200,172 L200,212 L0,212 Z" fill="${accent}" opacity="0.16"/>` : ''}
-          ${ice}
+        const darkPack = !['marlboro-red','marlboro-gold','marlboro-fresh-mint','marlboro-filter-plus'].includes(pack.id);
+        body = base + `
+          ${spec.vista ? `<path d="M0,168 L52,${118 + yShift} L96,158 L138,${112 + yShift} L200,160 L200,212 L0,212 Z" fill="#000000" opacity="0.45"/><path d="M0,190 Q60,${160 + yShift} 120,186 T200,182 L200,212 L0,212 Z" fill="${accent}" opacity="0.22"/>` : ''}
+          <polygon points="0,0 200,0 200,62 100,120 0,62" fill="url(#${gid}chev)"/>
+          <polygon points="0,0 100,0 100,120 0,62" fill="#FFFFFF" opacity="0.12"/>
+          <polygon points="0,62 100,120 200,62 200,71 100,129 0,71" fill="${accent}" opacity="0.9"/>
+          ${pack.id === 'marlboro-filter-plus' ? `<rect x="0" y="128" width="200" height="10" fill="#CBD5E1"/><rect x="62" y="146" width="76" height="26" rx="4" fill="none" stroke="#64748B" stroke-width="1.5"/><line x1="78" y1="146" x2="78" y2="172" stroke="#94A3B8"/><line x1="100" y1="146" x2="100" y2="172" stroke="#94A3B8"/><line x1="122" y1="146" x2="122" y2="172" stroke="#94A3B8"/>` : ''}
           <g transform="translate(0, ${yShift})">
-            <text x="100" y="50" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="25" letter-spacing="1" fill="#FFFFFF">Marlboro</text>
-            <g transform="translate(100,148)">
-              <path d="M-13,-14 L13,-14 L13,2 Q13,14 0,19 Q-13,14 -13,2 Z" fill="none" stroke="${dark ? '#FFFFFF' : chev}" stroke-width="1.8"/>
-              <path d="M-7,6 L-7,-7 L0,2 L7,-7 L7,6" fill="none" stroke="${dark ? '#FFFFFF' : chev}" stroke-width="2"/>
-              <circle cx="0" cy="-10" r="2.2" fill="${selection ? '#C9A227' : accent}"/>
-            </g>
-            <text x="100" y="186" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="11.5" letter-spacing="2.2" fill="${dark ? '#FFFFFF' : chev}">${variant}</text>
-            <text x="100" y="199" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="6" letter-spacing="2.6" fill="${dark ? '#FFFFFF' : '#6B7280'}" opacity="0.85">${pack.capacity || 20} CIGARROS</text>
-          </g>${capsules}`;
+            <text x="100" y="52" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="26" letter-spacing="1" fill="${darkPack ? '#FFFFFF' : (pack.id === 'marlboro-gold' ? '#FFFFFF' : '#FFFFFF')}">Marlboro</text>
+            ${crest(100, 148, darkPack || spec.selection ? '#FFFFFF' : chev1)}
+            <text x="100" y="186" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="11.5" letter-spacing="2.2" fill="${ink}">${variant}</text>
+          </g>${capsuleRow}${count}`;
       } else if (pack.brand === 'Lucky Strike') {
-        body = `
-          <rect width="200" height="300" fill="${dark ? bg : '#F4F2EC'}"/>
-          ${ice}
-          <g transform="translate(0, ${yShift})">
-            <circle cx="100" cy="118" r="58" fill="${accent}"/>
-            <circle cx="100" cy="118" r="58" fill="none" stroke="${dark ? '#FFFFFF' : '#141419'}" stroke-width="2" opacity="0.35"/>
-            <circle cx="100" cy="118" r="44" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
-            <text x="100" y="112" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="17" fill="#FFFFFF">LUCKY</text>
-            <text x="100" y="133" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="17" fill="#FFFFFF">STRIKE</text>
-            <text x="100" y="198" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="11" letter-spacing="2.2" fill="${ink}">${variant}</text>
-          </g>${capsules}`;
+        body = base + `<g transform="translate(0, ${yShift})">
+            <circle cx="100" cy="112" r="60" fill="url(#${gid}chev)"/>
+            <circle cx="100" cy="112" r="60" fill="none" stroke="${accent}" stroke-width="2"/>
+            <circle cx="100" cy="112" r="46" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+            <text x="100" y="106" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="17" fill="#FFFFFF">LUCKY</text>
+            <text x="100" y="127" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="17" fill="#FFFFFF">STRIKE</text>
+            <text x="100" y="146" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="6.5" letter-spacing="1.6" fill="#FFFFFF" opacity="0.9">IT'S TOASTED</text>
+            <text x="100" y="190" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="11" letter-spacing="2.2" fill="${ink}">${variant}</text>
+          </g>${capsuleRow}${count}`;
       } else if (pack.brand === 'Camel') {
-        body = `
-          <rect width="200" height="300" fill="${bg}"/>
-          ${ice}
-          <g transform="translate(0, ${yShift})">
-            <text x="100" y="70" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="30" letter-spacing="3" fill="${ink}">CAMEL</text>
-            <polygon points="26,176 66,132 106,176" fill="${accent}" opacity="0.75"/>
-            <polygon points="112,176 142,144 172,176" fill="${accent}" opacity="0.5"/>
+        body = base + `<g transform="translate(0, ${yShift})">
+            <path d="M28,84 Q100,30 172,84" fill="none" stroke="${ink}" stroke-width="2" opacity="0.6"/>
+            <text x="100" y="76" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="30" letter-spacing="4" fill="${ink}">CAMEL</text>
+            <polygon points="18,182 64,128 110,182" fill="${accent}" opacity="0.55"/>
+            <polygon points="104,182 140,140 176,182" fill="${accent}" opacity="0.38"/>
             <path d="M72,133 C74,129 79,129 81,132 L80,135 C82,142 86,146 91,144 C95,136 103,133 110,137 C116,140 121,146 123,154 L126,159 L124,160 L121,155 L121,171 L123,172 L118,172 L118,158 L113,171 L115,172 L110,172 L113,156 L97,156 L94,171 L96,172 L91,172 L93,157 L88,171 L90,172 L85,172 L89,154 C83,151 77,144 76,136 L72,135 Z" fill="${ink}"/>
             <text x="100" y="198" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="11" letter-spacing="2.4" fill="${ink}">${variant}</text>
-          </g>${capsules}`;
+          </g>${capsuleRow}`;
+      } else if (pack.brand === 'Derby') {
+        body = base + `
+          <path d="M0,${140 + yShift} Q50,${108 + yShift} 100,${136 + yShift} T200,${128 + yShift} L200,${162 + yShift} Q150,${138 + yShift} 100,${164 + yShift} T0,${168 + yShift} Z" fill="${accent}" opacity="0.9"/>
+          <g transform="translate(0, ${yShift})">
+            <text x="100" y="82" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="34" letter-spacing="2" fill="${ink}">DERBY</text>
+            <text x="100" y="196" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="13" letter-spacing="2.6" fill="${ink}">${variant}</text>
+          </g>${count}`;
+      } else if (pack.brand === 'Hollywood') {
+        body = base + `
+          <polygon points="0,${150 + yShift} 200,${86 + yShift} 200,${116 + yShift} 0,${180 + yShift}" fill="#FFFFFF" opacity="0.95"/>
+          <polygon points="0,${182 + yShift} 200,${118 + yShift} 200,${126 + yShift} 0,${190 + yShift}" fill="${accent}"/>
+          <g transform="translate(0, ${yShift})">
+            <text x="100" y="74" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="27" letter-spacing="1" fill="${ink}">Hollywood</text>
+            <text x="100" y="200" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="11" letter-spacing="2.6" fill="${ink}">${variant}</text>
+          </g>${capsuleRow}`;
+      } else if (pack.brand === 'Dunhill') {
+        body = base + `
+          <rect x="9" y="9" width="182" height="194" fill="none" stroke="${accent}" stroke-width="1.6"/>
+          <rect x="15" y="15" width="170" height="182" fill="none" stroke="${accent}" stroke-width="0.7" opacity="0.7"/>
+          <g transform="translate(0, ${yShift})">
+            ${pack.id === 'dunhill-swiss-blend'
+              ? `<g transform="translate(100,62)"><rect x="-4" y="-14" width="8" height="28" fill="#DC2626"/><rect x="-14" y="-4" width="28" height="8" fill="#DC2626"/></g>`
+              : `<circle cx="100" cy="62" r="17" fill="none" stroke="${accent}" stroke-width="1.8"/><text x="100" y="68" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="15" fill="${accent}">D</text><path d="M88,50 L94,42 L100,50 L106,42 L112,50" fill="none" stroke="${accent}" stroke-width="1.6"/>`}
+            <text x="100" y="122" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="24" letter-spacing="5" fill="${ink}">DUNHILL</text>
+            <line x1="48" y1="136" x2="152" y2="136" stroke="${accent}" stroke-width="1.2"/>
+            <text x="100" y="160" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="11" letter-spacing="3.4" fill="${accent}">${variant}</text>
+          </g>${count}`;
+      } else if (pack.brand === 'Kent') {
+        body = base + `
+          <polygon points="0,${118 + yShift} 200,${70 + yShift} 200,212 0,212" fill="#FFFFFF" opacity="0.14"/>
+          <polygon points="0,${118 + yShift} 200,${70 + yShift} 200,${78 + yShift} 0,${126 + yShift}" fill="${accent}"/>
+          <g transform="translate(0, ${yShift})">
+            <text x="100" y="66" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="34" letter-spacing="6" fill="${ink}">KENT</text>
+            <text x="100" y="182" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="12" letter-spacing="3" fill="${ink}">${variant}</text>
+          </g>${capsuleRow}${count}`;
+      } else if (pack.brand === 'Chesterfield') {
+        body = base + `
+          <rect x="10" y="10" width="180" height="192" fill="none" stroke="${accent}" stroke-width="1.2"/>
+          <g transform="translate(0, ${yShift})">
+            <circle cx="100" cy="60" r="16" fill="none" stroke="${accent}" stroke-width="1.6"/>
+            <text x="100" y="64" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="8" fill="${accent}">1896</text>
+            <text x="100" y="128" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-style="italic" font-weight="700" font-size="21" fill="${ink}">Chesterfield</text>
+            <text x="100" y="162" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="10.5" letter-spacing="2.8" fill="${accent}">${variant}</text>
+          </g>${capsuleRow}${count}`;
+      } else if (pack.brand === 'L&M') {
+        body = base + `
+          <path d="M0,0 L200,0 L200,84 Q100,${138 + yShift} 0,84 Z" fill="url(#${gid}chev)"/>
+          <path d="M0,84 Q100,${138 + yShift} 200,84 L200,92 Q100,${146 + yShift} 0,92 Z" fill="${accent}"/>
+          <g transform="translate(0, ${yShift})">
+            <text x="100" y="66" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="40" letter-spacing="1" fill="#FFFFFF">L&amp;M</text>
+            <text x="100" y="182" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="12" letter-spacing="3" fill="${ink}">${variant}</text>
+          </g>${count}`;
+      } else if (pack.brand === 'Rothmans' || pack.brand === 'Hilton' || pack.brand === 'Plaza' || pack.brand === 'Benson & Hedges' || pack.brand === 'Sobranie') {
+        body = base + `
+          <rect x="9" y="9" width="182" height="194" fill="none" stroke="${accent}" stroke-width="1.8"/>
+          <rect x="15" y="15" width="170" height="182" fill="none" stroke="${accent}" stroke-width="0.8" opacity="0.75"/>
+          <g transform="translate(0, ${yShift})">
+            <path d="M82,66 L90,48 L100,62 L110,48 L118,66 L114,74 L86,74 Z" fill="${accent}"/>
+            <text x="100" y="126" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="${brandSize}" letter-spacing="1.5" fill="${ink}">${brand}</text>
+            <line x1="50" y1="140" x2="150" y2="140" stroke="${accent}" stroke-width="1.2"/>
+            <text x="100" y="164" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="10.5" letter-spacing="2.8" fill="${accent}">${variant}</text>
+          </g>${count}`;
+      } else if (pack.brand === 'Winston') {
+        body = base + `<g transform="translate(0, ${yShift})">
+            <path d="M100,44 L112,60 L150,50 L124,72 L142,74 L112,84 L100,96 L88,84 L58,74 L76,72 L50,50 L88,60 Z" fill="${accent}"/>
+            <text x="100" y="140" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="27" letter-spacing="2" fill="${ink}">Winston</text>
+            <line x1="48" y1="152" x2="152" y2="152" stroke="${accent}" stroke-width="2"/>
+            <text x="100" y="178" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="2.8" fill="${ink}">${variant}</text>
+          </g>${count}`;
+      } else if (pack.brand === 'Parliament') {
+        body = base + `<g transform="translate(0, ${yShift})">
+            <polygon points="42,78 100,44 158,78" fill="none" stroke="${accent}" stroke-width="2"/>
+            ${[58,78,100,122,142].map(x => `<line x1="${x}" y1="86" x2="${x}" y2="118" stroke="${accent}" stroke-width="3"/>`).join('')}
+            <line x1="42" y1="126" x2="158" y2="126" stroke="${accent}" stroke-width="2"/>
+            <text x="100" y="158" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="17" letter-spacing="3.5" fill="${ink}">PARLIAMENT</text>
+            <text x="100" y="182" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="9" letter-spacing="2.6" fill="${accent}">${variant} • RECESSED FILTER</text>
+          </g>${count}`;
+      } else if (pack.brand === 'Pall Mall') {
+        body = base + `
+          <rect x="10" y="10" width="180" height="192" fill="none" stroke="${accent}" stroke-width="1.2"/>
+          <g transform="translate(0, ${yShift})">
+            <ellipse cx="100" cy="62" rx="24" ry="18" fill="none" stroke="${accent}" stroke-width="1.8"/>
+            <text x="100" y="67" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" fill="${accent}">PM</text>
+            <text x="100" y="128" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="24" letter-spacing="1" fill="${ink}">Pall Mall</text>
+            <text x="100" y="160" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="3" fill="${accent}">${variant}</text>
+          </g>${capsuleRow}${count}`;
       } else if (pack.brand === 'Vogue' || pack.brand === 'Esse') {
-        body = `
-          <rect width="200" height="300" fill="${bg}"/>
-          ${[28,52,76,124,148,172].map(x => `<line x1="${x}" y1="0" x2="${x}" y2="212" stroke="${accent}" stroke-width="1" opacity="0.45"/>`).join('')}
-          ${ice}
+        body = base + `
+          ${[30,55,145,170].map(x => `<line x1="${x}" y1="0" x2="${x}" y2="212" stroke="${accent}" stroke-width="1" opacity="0.4"/>`).join('')}
+          <path d="M40,52 Q70,${26 + yShift} 100,52 T160,52" fill="none" stroke="${accent}" stroke-width="1.6"/>
+          <path d="M52,64 Q76,${44 + yShift} 100,64 T148,64" fill="none" stroke="${accent}" stroke-width="1" opacity="0.7"/>
           <g transform="translate(0, ${yShift})">
-            <text x="100" y="104" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="300" font-size="26" letter-spacing="8" fill="${ink}">${brand.toUpperCase()}</text>
-            <line x1="55" y1="122" x2="145" y2="122" stroke="${accent}" stroke-width="1.5"/>
+            <text x="100" y="118" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="300" font-size="27" letter-spacing="9" fill="${ink}">${brand.toUpperCase()}</text>
             <text x="100" y="146" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="9" letter-spacing="2.6" fill="${ink}">${variant}</text>
-            <text x="100" y="196" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="7.5" letter-spacing="3" fill="${accent}">SUPERSLIMS</text>
-          </g>${capsules}`;
-      } else if (pack.brand === 'Djarum' || pack.brand === 'Gudang Garam') {
-        body = `
-          <rect width="200" height="300" fill="${bg}"/>
-          <rect x="10" y="10" width="180" height="192" fill="none" stroke="${accent}" stroke-width="1.6"/>
-          <rect x="16" y="16" width="168" height="180" fill="none" stroke="${accent}" stroke-width="0.7" opacity="0.7"/>
+            <text x="100" y="182" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="7.5" letter-spacing="3.4" fill="${accent}">SUPERSLIMS</text>
+          </g>${capsuleRow}`;
+      } else if (pack.brand === 'Djarum') {
+        body = base + `<g transform="translate(0, ${yShift})">
+            <polygon points="100,36 138,72 100,108 62,72" fill="${accent}"/>
+            <text x="100" y="77" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="12" letter-spacing="1" fill="#FFFFFF">DJARUM</text>
+            <text x="100" y="152" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="26" letter-spacing="7" fill="${accent}">${variant}</text>
+            <text x="100" y="184" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="7.5" letter-spacing="3" fill="${ink}" opacity="0.85">KRETEK • CRAVO</text>
+          </g>${count}`;
+      } else if (pack.brand === 'Gudang Garam') {
+        body = base + `
+          <rect x="9" y="9" width="182" height="194" fill="none" stroke="${accent}" stroke-width="1.8"/>
+          <rect x="15" y="15" width="170" height="182" fill="none" stroke="${accent}" stroke-width="0.8" opacity="0.75"/>
           <g transform="translate(0, ${yShift})">
-            <polygon points="100,58 116,80 100,102 84,80" fill="none" stroke="${accent}" stroke-width="2"/>
-            <circle cx="100" cy="80" r="5" fill="${accent}"/>
-            <text x="100" y="136" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="${brandSize}" letter-spacing="1" fill="#FFFFFF">${brand}</text>
-            <text x="100" y="160" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="10.5" letter-spacing="2.6" fill="${accent}">${variant}</text>
-            <text x="100" y="190" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="7.5" letter-spacing="3" fill="#FFFFFF" opacity="0.8">KRETEK • CRAVO</text>
-          </g>`;
-      } else if (pack.brand === 'Derby' || pack.brand === 'Hollywood') {
-        body = `
-          <rect width="200" height="300" fill="${bg}"/>
-          <polygon points="0,${132 + yShift} 200,${84 + yShift} 200,${118 + yShift} 0,${166 + yShift}" fill="${accent}" opacity="0.92"/>
-          ${ice}
+            <polygon points="58,74 100,42 142,74" fill="none" stroke="${accent}" stroke-width="2.4"/>
+            <rect x="68" y="74" width="64" height="22" fill="none" stroke="${accent}" stroke-width="2"/>
+            <line x1="84" y1="74" x2="84" y2="96" stroke="${accent}"/><line x1="100" y1="74" x2="100" y2="96" stroke="${accent}"/><line x1="116" y1="74" x2="116" y2="96" stroke="${accent}"/>
+            <text x="100" y="132" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="19" fill="${ink}">Gudang Garam</text>
+            <text x="100" y="160" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="3" fill="${accent}">${variant}</text>
+          </g>${count}`;
+      } else if (pack.brand === 'Eight') {
+        body = base + `<g transform="translate(0, ${yShift})">
+            <circle cx="100" cy="76" r="34" fill="#FFFFFF"/>
+            <circle cx="100" cy="76" r="34" fill="none" stroke="${accent}" stroke-width="3"/>
+            <text x="100" y="92" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="44" fill="${bg1}">8</text>
+            <text x="100" y="152" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="26" letter-spacing="4" fill="${ink}">EIGHT</text>
+            <text x="100" y="180" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="3" fill="${accent}">${variant}</text>
+          </g>${count}`;
+      } else if (pack.brand === 'Dallas') {
+        body = base + `<g transform="translate(0, ${yShift})">
+            <polygon points="100,38 108,60 131,60 112,74 119,97 100,83 81,97 88,74 69,60 92,60" fill="${accent}"/>
+            <text x="100" y="146" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="30" letter-spacing="3" fill="${ink}">DALLAS</text>
+            <text x="100" y="176" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="3" fill="${ink}">${variant}</text>
+          </g>${count}`;
+      } else if (pack.brand === 'Mustang' || pack.brand === 'Belmont') {
+        body = base + `
+          <polygon points="0,${158 + yShift} 200,${112 + yShift} 200,${140 + yShift} 0,${186 + yShift}" fill="${accent}" opacity="0.95"/>
           <g transform="translate(0, ${yShift})">
-            <text x="100" y="86" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-style="italic" font-size="${brandSize + 3}" letter-spacing="0.5" fill="${ink}">${brand}</text>
-            <text x="100" y="188" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="12" letter-spacing="2.4" fill="${ink}">${variant}</text>
-          </g>${capsules}`;
+            <text x="100" y="92" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-style="italic" font-size="28" letter-spacing="1" fill="${ink}">${brand.toUpperCase()}</text>
+            <text x="100" y="202" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="11" letter-spacing="2.8" fill="${ink}">${variant}</text>
+          </g>${count}`;
+      } else if (pack.brand === 'Continental') {
+        body = base + `<g transform="translate(0, ${yShift})">
+            <line x1="24" y1="84" x2="176" y2="84" stroke="${accent}" stroke-width="2.4"/>
+            <text x="100" y="122" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="23" letter-spacing="1" fill="${ink}">CONTINENTAL</text>
+            <line x1="24" y1="138" x2="176" y2="138" stroke="${accent}" stroke-width="2.4"/>
+            <text x="100" y="172" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="12" letter-spacing="4" fill="${accent}">${variant}</text>
+          </g>${count}`;
+      } else if (pack.brand === 'Minister' || pack.brand === 'Gift' || pack.brand === 'San Marino') {
+        body = base + `
+          <rect x="10" y="10" width="180" height="192" fill="none" stroke="${accent}" stroke-width="1.2"/>
+          <g transform="translate(0, ${yShift})">
+            ${pack.brand === 'Gift'
+              ? `<path d="M76,72 L86,48 L100,64 L114,48 L124,72 L120,80 L80,80 Z" fill="${accent}"/>`
+              : `<polygon points="100,38 124,64 100,90 76,64" fill="none" stroke="${accent}" stroke-width="2"/><text x="100" y="71" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="16" fill="${accent}">${esc(pack.brand.charAt(0))}</text>`}
+            <text x="100" y="136" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="${brandSize}" letter-spacing="2" fill="${ink}">${brand}</text>
+            <text x="100" y="166" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="10.5" letter-spacing="3" fill="${accent}">${variant}</text>
+          </g>${count}`;
       } else {
-        body = `
-          <rect width="200" height="300" fill="${bg}"/>
-          <rect x="0" y="0" width="9" height="212" fill="#000000" opacity="0.12"/>
-          <rect x="191" y="0" width="9" height="212" fill="#000000" opacity="0.16"/>
-          <rect x="0" y="0" width="200" height="14" fill="${accent}"/>
-          <line x1="0" y1="32" x2="200" y2="32" stroke="#000000" stroke-width="1" opacity="0.20"/>
-          <rect x="0" y="${198}" width="200" height="14" fill="${accent}" opacity="0.85"/>
-          <text x="100" y="208" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="6.5" letter-spacing="2.4" fill="${dark ? '#FFFFFF' : '#141419'}">${pack.capacity || 20} CIGARROS</text>
-          ${ice}
+        // Free, Carlton, Fox, Palermo, Classic, Hudson, Broadway, JPS, Davidoff e afins
+        body = base + `
+          <rect x="0" y="0" width="200" height="12" fill="${accent}"/>
+          <rect x="0" y="200" width="200" height="12" fill="${accent}" opacity="0.85"/>
           <g transform="translate(0, ${yShift})">
-            <circle cx="100" cy="74" r="17" fill="none" stroke="${accent}" stroke-width="2"/>
-            <text x="100" y="80" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="14" fill="${accent}">${esc(pack.brand.charAt(0))}</text>
-            <text x="100" y="128" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="${brandSize}" letter-spacing="0.6" fill="${ink}">${brand}</text>
-            <line x1="45" y1="142" x2="155" y2="142" stroke="${accent}" stroke-width="2"/>
-            <text x="100" y="166" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="10.5" letter-spacing="2.4" fill="${ink}">${variant}</text>
-          </g>${capsules}`;
+            <circle cx="100" cy="72" r="18" fill="none" stroke="${accent}" stroke-width="2"/>
+            <text x="100" y="79" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="15" fill="${accent}">${esc(pack.brand.charAt(0))}</text>
+            <text x="100" y="130" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="${brandSize}" letter-spacing="0.6" fill="${ink}">${brand}</text>
+            <line x1="45" y1="144" x2="155" y2="144" stroke="${accent}" stroke-width="2"/>
+            <text x="100" y="170" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="10.5" letter-spacing="2.6" fill="${ink}">${variant}</text>
+          </g>${capsuleRow}${count}`;
       }
-      return body + taxStamp + anvisa;
+      return body + sheen + taxStamp + anvisa;
     }
 
     const BRAND_FONTS = {
@@ -4180,7 +4386,22 @@
       state.profile.name = document.getElementById('profile-name-input').value.trim() || 'Você';
       let h = document.getElementById('profile-handle-input').value.trim() || '@burnboxd';
       if (!h.startsWith('@')) h = '@' + h;
+      h = '@' + h.slice(1).replace(/[^a-zA-Z0-9_]/g, '');
+      const previousHandle = state.profile.handle;
       state.profile.handle = h;
+      if (h.toLowerCase() !== (previousHandle || '').toLowerCase()) {
+        claimHandle(h).then(ok => {
+          if (!ok) {
+            state.profile.handle = previousHandle;
+            const inp = document.getElementById('profile-handle-input');
+            if (inp) inp.value = previousHandle;
+            const hint = document.getElementById('profile-save-hint');
+            if (hint) hint.textContent = 'Esse @ já é de outra pessoa. Escolhe outro.';
+            toast('Esse @ já está em uso');
+            saveState();
+          }
+        });
+      }
       const bioInput = document.getElementById('profile-bio-input');
       if (bioInput) state.profile.bio = bioInput.value.trim().slice(0, 160);
       saveState();
@@ -4308,6 +4529,19 @@
       });
     }
 
+    // @ único: coleção handles/{handleLower} -> { uid }, reivindicado em transação
+    function claimHandle(handle) {
+      if (!cloud.db || !cloud.uid) return Promise.resolve(true);
+      const key = handle.replace('@', '').toLowerCase();
+      if (!key) return Promise.resolve(false);
+      const ref = cloud.db.collection('handles').doc(key);
+      return cloud.db.runTransaction(tx => tx.get(ref).then(snap => {
+        if (snap.exists && snap.data().uid !== cloud.uid) return false;
+        tx.set(ref, { uid: cloud.uid, handle: handle, updatedAt: Date.now() });
+        return true;
+      })).catch(() => true);
+    }
+
     function myCloudDoc() {
       return {
         name: state.profile.name || 'Você',
@@ -4376,6 +4610,7 @@
           renderAll();
         }
         cloud.ready = true;
+        claimHandle(state.profile.handle);
         pushCloud();
       }).catch(() => { cloud.ready = true; setCloudStatus('Falha ao carregar nuvem', false); });
     }
