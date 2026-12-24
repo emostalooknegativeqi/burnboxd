@@ -9,6 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>BurnBoxd</title>
   <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Bree+Serif&family=Cinzel:wght@600;800&family=Great+Vibes&family=Montserrat:wght@300;500;700&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
 
@@ -2553,6 +2556,50 @@
       return body + taxStamp + anvisa;
     }
 
+    const BRAND_FONTS = {
+      'Marlboro': "'Playfair Display', serif",
+      'Lucky Strike': "'Archivo Black', sans-serif",
+      'Camel': "'Bree Serif', serif",
+      'Derby': "'Archivo Black', sans-serif",
+      'Hollywood': "'Bebas Neue', sans-serif",
+      'Chesterfield': "'Great Vibes', cursive",
+      'Pall Mall': "'Playfair Display', serif",
+      'Kent': "'Montserrat', sans-serif",
+      'L&M': "'Archivo Black', sans-serif",
+      'Rothmans': "'Cinzel', serif",
+      'Winston': "'Archivo Black', sans-serif",
+      'Parliament': "'Cinzel', serif",
+      'Dunhill': "'Cinzel', serif",
+      'Vogue': "'Montserrat', sans-serif",
+      'Esse': "'Montserrat', sans-serif",
+      'Djarum': "'Cinzel', serif",
+      'Gudang Garam': "'Cinzel', serif",
+      'Belmont': "'Playfair Display', serif",
+      'Hilton': "'Bebas Neue', sans-serif",
+      'Continental': "'Oswald', sans-serif",
+      'Plaza': "'Oswald', sans-serif",
+      'Dallas': "'Bebas Neue', sans-serif",
+      'Mustang': "'Bebas Neue', sans-serif",
+      'Eight': "'Oswald', sans-serif"
+    };
+    const BRAND_FONT_SCALE = { "'Archivo Black', sans-serif": 0.8, "'Great Vibes', cursive": 1.55, "'Bebas Neue', sans-serif": 1.3, "'Cinzel', serif": 0.92, "'Montserrat', sans-serif": 0.95 };
+
+    function applyBrandFont(art, pack) {
+      const font = BRAND_FONTS[pack.brand] || "'Oswald', sans-serif";
+      const scale = BRAND_FONT_SCALE[font] || 1;
+      const brandWord = (pack.brand || '').split(' ')[0].toUpperCase();
+      return art.replace(/<text([^>]*)>([^<]*)<\/text>/g, (m, attrs, content) => {
+        if (!attrs.includes('Helvetica')) return m;
+        const isBrand = brandWord && content.toUpperCase().includes(brandWord);
+        let out = attrs.replace('font-family="Helvetica, Arial, sans-serif"',
+          `font-family="${isBrand ? font : "'Oswald', sans-serif"}"`);
+        if (isBrand && scale !== 1) {
+          out = out.replace(/font-size="([\d.]+)"/, (mm, sz) => `font-size="${(parseFloat(sz) * scale).toFixed(1)}"`);
+        }
+        return `<text${out}>${content}</text>`;
+      });
+    }
+
     function buildPackSVGString(pack, includeAnvisa) {
       const yShift = includeAnvisa ? 0 : 28;
 
@@ -2601,38 +2648,16 @@
       `;
 
       const warnSeed = [...pack.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 4;
-      const warnPhrases = ['CÂNCER', 'INFARTO', 'IMPOTÊNCIA', 'MORTE'];
-      const warnArt = [
-        // pulmão enegrecido
-        `<path d="M32,14 L32,34 M32,34 Q18,36 14,50 Q11,64 22,66 Q31,67 32,58 L32,34 Q33,58 42,66 Q53,64 50,50 Q46,36 32,34" fill="#3A0D12" stroke="#7A1E1E" stroke-width="1.6"/>
-         <circle cx="22" cy="52" r="3.4" fill="#0B0B0D"/><circle cx="42" cy="56" r="2.8" fill="#0B0B0D"/><circle cx="27" cy="60" r="2.2" fill="#0B0B0D"/>
-         <path d="M32,6 L32,16" stroke="#D8C9A3" stroke-width="4"/>`,
-        // coração
-        `<path d="M32,62 C12,46 12,24 24,19 C30,17 32,22 32,25 C32,22 34,17 40,19 C52,24 52,46 32,62 Z" fill="#7A1020" stroke="#3A0D12" stroke-width="1.6"/>
-         <path d="M16,40 L27,40 L31,32 L36,48 L39,40 L48,40" fill="none" stroke="#FFD400" stroke-width="2.2"/>`,
-        // caveira
-        `<ellipse cx="32" cy="34" rx="17" ry="19" fill="#E8E2D2"/>
-         <rect x="23" y="48" width="18" height="11" rx="3" fill="#E8E2D2"/>
-         <circle cx="25" cy="34" r="5" fill="#0B0B0D"/><circle cx="39" cy="34" r="5" fill="#0B0B0D"/>
-         <polygon points="32,40 29,47 35,47" fill="#0B0B0D"/>
-         <line x1="27" y1="52" x2="27" y2="58" stroke="#0B0B0D" stroke-width="1.6"/><line x1="32" y1="52" x2="32" y2="58" stroke="#0B0B0D" stroke-width="1.6"/><line x1="37" y1="52" x2="37" y2="58" stroke="#0B0B0D" stroke-width="1.6"/>`,
-        // caixão
-        `<polygon points="32,8 46,24 42,64 22,64 18,24" fill="#2A1A12" stroke="#0B0B0D" stroke-width="1.6"/>
-         <path d="M32,24 L32,46 M24,33 L40,33" stroke="#C9A227" stroke-width="2.6"/>`
-      ][warnSeed];
+      const warnPhrases = ['CÂNCER DE PULMÃO', 'INFARTO', 'IMPOTÊNCIA', 'MORTE'];
       const anvisa = includeAnvisa ? `
         <g transform="translate(0, 212)">
           <rect x="0" y="0" width="200" height="88" fill="#FFD400"/>
           <line x1="0" y1="0" x2="200" y2="0" stroke="#C7A300" stroke-width="1"/>
-          <g transform="translate(6, 8)">
-            <rect x="0" y="0" width="64" height="72" fill="#141014"/>
-            <g transform="translate(0, 2)">${warnArt}</g>
-          </g>
-          <text x="136" y="20" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="9.5" fill="#0B0B0D">ESTE PRODUTO CAUSA</text>
-          <text x="136" y="40" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="15" fill="#0B0B0D">${warnPhrases[warnSeed]}</text>
-          <text x="136" y="56" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="10" fill="#0B0B0D">PARE DE FUMAR</text>
-          <rect x="106" y="62" width="60" height="18" rx="9" fill="url(#susPillGrad)" stroke="#7A869A" stroke-width="0.9"/>
-          <text x="136" y="76" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="13" fill="#0A3678">136</text>
+          <text x="100" y="24" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="12.5" fill="#0B0B0D">ESTE PRODUTO CAUSA</text>
+          <text x="100" y="45" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="16" fill="#0B0B0D">${warnPhrases[warnSeed]}</text>
+          <text x="100" y="62" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="11" fill="#0B0B0D">PARE DE FUMAR</text>
+          <rect x="70" y="67" width="60" height="18" rx="9" fill="url(#susPillGrad)" stroke="#7A869A" stroke-width="0.9"/>
+          <text x="100" y="81" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="13" fill="#0A3678">136</text>
         </g>
       ` : '';
 
@@ -2856,6 +2881,7 @@
           break;
       }
 
+      art = applyBrandFont(art, pack);
       return `<svg viewBox="0 0 200 300" width="200" height="300" style="width:100%;height:100%;display:block;" xmlns="http://www.w3.org/2000/svg">${defs}${art}<line x1="0" y1="74" x2="200" y2="74" stroke="#000000" stroke-width="1.3" opacity="0.32"/><line x1="0" y1="75.3" x2="200" y2="75.3" stroke="#FFFFFF" stroke-width="0.9" opacity="0.25"/></svg>`;
     }
 
@@ -2889,12 +2915,10 @@
       const txtColor = lightColors.includes(sideBg) ? '#111111' : '#FFFFFF';
 
       document.getElementById('face-front').innerHTML = getPackFrontHTML(pack);
+      const warnIdx = ([...pack.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 8) + 1;
       document.getElementById('face-back').innerHTML = state.showAnvisa
-        ? `<div style="position:relative;width:100%;height:100%;background:#FFD400;color:#0B0B0D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;">
-             <svg viewBox="0 0 64 72" style="width:46%;max-height:44%;"><rect width="64" height="72" fill="#141014"/><ellipse cx="32" cy="34" rx="17" ry="19" fill="#E8E2D2"/><rect x="23" y="48" width="18" height="11" rx="3" fill="#E8E2D2"/><circle cx="25" cy="34" r="5" fill="#0B0B0D"/><circle cx="39" cy="34" r="5" fill="#0B0B0D"/><polygon points="32,40 29,47 35,47" fill="#0B0B0D"/></svg>
-             <div style="font-weight:900;font-size:13px;line-height:1.25;">ESTE PRODUTO<br/>CAUSA CÂNCER</div>
-             <div style="font-weight:900;font-size:11px;">PARE DE FUMAR</div>
-             <div style="background:#fff;border:1px solid #7A869A;border-radius:999px;padding:2px 14px;font-weight:900;color:#0A3678;">136</div>
+        ? `<div style="position:relative;width:100%;height:100%;background:#111;">
+             <img src="warn-${warnIdx}.jpg" alt="Advertência sanitária" style="width:100%;height:100%;object-fit:cover;display:block;" />
              <div class="cellophane-gloss"></div>
            </div>`
         : getPackFrontHTML(pack);
