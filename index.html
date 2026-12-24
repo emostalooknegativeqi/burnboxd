@@ -3030,23 +3030,23 @@
             <rect width="2" height="10" fill="#B5D3E7"/>
             <rect x="2" width="2" height="10" fill="#CBE2F1"/>
           </pattern>
-          <pattern id="taxStampPattern" width="6" height="6" patternUnits="userSpaceOnUse">
+          <pattern id="taxStampPattern-${uid}" width="6" height="6" patternUnits="userSpaceOnUse">
             <rect width="6" height="6" fill="#E6DEC8"/>
             <path d="M0,3 Q1.5,0 3,3 T6,3" fill="none" stroke="#B69E6B" stroke-width="0.8"/>
             <path d="M0,5 Q1.5,2 3,5 T6,5" fill="none" stroke="#9C8454" stroke-width="0.6"/>
           </pattern>
-          <linearGradient id="silverTextGrad" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="silverTextGrad-${uid}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#FFFFFF"/>
             <stop offset="48%" stop-color="#CBD5E1"/>
             <stop offset="55%" stop-color="#94A3B8"/>
             <stop offset="100%" stop-color="#F8FAFC"/>
           </linearGradient>
-          <linearGradient id="camelGoldGrad" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id="camelGoldGrad-${uid}" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#F7C96B"/>
             <stop offset="55%" stop-color="#D9912B"/>
             <stop offset="100%" stop-color="#9C5B12"/>
           </linearGradient>
-          <linearGradient id="susPillGrad" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="susPillGrad-${uid}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#FFFFFF"/>
             <stop offset="50%" stop-color="#E2E8F0"/>
             <stop offset="100%" stop-color="#CBD5E1"/>
@@ -3061,7 +3061,7 @@
 
       const taxStamp = `
         <g transform="translate(81, 0)">
-          <rect x="0" y="0" width="38" height="36" fill="url(#taxStampPattern)" stroke="#9A8F7A" stroke-width="0.6"/>
+          <rect x="0" y="0" width="38" height="36" fill="url(#taxStampPattern-${uid})" stroke="#9A8F7A" stroke-width="0.6"/>
           <path d="M0,18 L38,18" stroke="#FFFFFF" stroke-width="0.8" opacity="0.5"/>
           <text x="19" y="13" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="4.2" font-weight="bold" fill="#5C4D36" letter-spacing="0.4">BRASIL</text>
           <text x="19" y="28" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="3.8" font-weight="bold" fill="#5C4D36" letter-spacing="0.3">IPI SELO</text>
@@ -3077,7 +3077,7 @@
           <text x="100" y="24" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="12.5" fill="#0B0B0D">ESTE PRODUTO CAUSA</text>
           <text x="100" y="45" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="16" fill="#0B0B0D">${warnPhrases[warnSeed]}</text>
           <text x="100" y="62" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="11" fill="#0B0B0D">PARE DE FUMAR</text>
-          <rect x="70" y="67" width="60" height="18" rx="9" fill="url(#susPillGrad)" stroke="#7A869A" stroke-width="0.9"/>
+          <rect x="70" y="67" width="60" height="18" rx="9" fill="url(#susPillGrad-${uid})" stroke="#7A869A" stroke-width="0.9"/>
           <text x="100" y="81" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="13" fill="#0A3678">136</text>
         </g>
       ` : '';
@@ -3092,11 +3092,11 @@
             <g transform="translate(0, ${yShift})">
               <text x="100" y="54" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="7.2" letter-spacing="2.6" fill="#235789">INTERNATIONAL BLEND</text>
               <g transform="translate(100, 86)">
-                <text x="-63" y="8" transform="rotate(-14 -63 8)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad)" stroke="#1D5B96" stroke-width="1.8">C</text>
-                <text x="-37" y="1" transform="rotate(-7 -37 1)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad)" stroke="#1D5B96" stroke-width="1.8">A</text>
-                <text x="-6" y="-2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad)" stroke="#1D5B96" stroke-width="1.8">M</text>
-                <text x="28" y="0" transform="rotate(6 28 0)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad)" stroke="#1D5B96" stroke-width="1.8">E</text>
-                <text x="58" y="6" transform="rotate(13 58 6)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad)" stroke="#1D5B96" stroke-width="1.8">L</text>
+                <text x="-63" y="8" transform="rotate(-14 -63 8)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad-${uid})" stroke="#1D5B96" stroke-width="1.8">C</text>
+                <text x="-37" y="1" transform="rotate(-7 -37 1)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad-${uid})" stroke="#1D5B96" stroke-width="1.8">A</text>
+                <text x="-6" y="-2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad-${uid})" stroke="#1D5B96" stroke-width="1.8">M</text>
+                <text x="28" y="0" transform="rotate(6 28 0)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad-${uid})" stroke="#1D5B96" stroke-width="1.8">E</text>
+                <text x="58" y="6" transform="rotate(13 58 6)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad-${uid})" stroke="#1D5B96" stroke-width="1.8">L</text>
               </g>
               <text x="100" y="108" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="9.5" letter-spacing="4.2" fill="#235789">BLUE</text>
               <g transform="translate(0, 4)">
@@ -3105,7 +3105,7 @@
                 <path d="M68,148 Q59,144 56,150 M68,148 Q61,141 58,143 M68,148 Q75,142 79,147 M68,148 Q74,146 77,152" stroke="#6E9EC1" stroke-width="1.4" fill="none"/>
                 <polygon points="124,169 141,146 156,169" fill="#689EC9"/>
                 <polygon points="141,146 156,169 145,169" fill="#467BA8"/>
-                <path d="M72,131 C74,127 79,127 81,130 L80,133 C82,140 86,144 91,142 C95,134 103,131 110,135 C116,138 121,144 123,152 L126,157 L124,158 L121,153 L121,169 L123,170 L118,170 L118,156 L113,169 L115,170 L110,170 L113,154 L97,154 L94,169 L96,170 L91,170 L93,155 L88,169 L90,170 L85,170 L89,152 C83,149 77,142 76,134 L72,133 Z" fill="url(#camelGoldGrad)" stroke="#8A4E0E" stroke-width="0.6"/>
+                <path d="M72,131 C74,127 79,127 81,130 L80,133 C82,140 86,144 91,142 C95,134 103,131 110,135 C116,138 121,144 123,152 L126,157 L124,158 L121,153 L121,169 L123,170 L118,170 L118,156 L113,169 L115,170 L110,170 L113,154 L97,154 L94,169 L96,170 L91,170 L93,155 L88,169 L90,170 L85,170 L89,152 C83,149 77,142 76,134 L72,133 Z" fill="url(#camelGoldGrad-${uid})" stroke="#8A4E0E" stroke-width="0.6"/>
               </g>
               <text x="100" y="191" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="6.8" letter-spacing="3.2" fill="#366A99">SINCE 1913</text>
             </g>
@@ -5030,7 +5030,7 @@
         const n = document.getElementById('nav-' + t);
         if (n) n.classList.toggle('active', t === tab || (tab === 'sub' && t === 'profile'));
       });
-      const f=document.getElementById('app-social-footer'); if(f) f.style.display = tab==='home' ? 'none' : 'block'; const fab=document.getElementById('fab-tweet-btn'); if(fab) fab.style.display = tab==='friends' ? 'block' : 'none';
+      const f=document.getElementById('app-social-footer'); if(f) f.style.display = tab==='home' ? 'none' : 'block'; const fab=document.getElementById('fab-tweet-btn'); if(fab) fab.style.display = tab==='friends' ? 'block' : 'none'; setTimeout(applyPixelImages, 30);
       window.scrollTo(0, 0);
     }
 
@@ -5346,7 +5346,7 @@
       else saveProfileMeta(true);
     }
 
-    function renderAll() { setTimeout(applyPixelImages, 0);
+    function renderAll() {
       renderHome();
       renderCatalog();
       renderDiary();
@@ -5354,6 +5354,7 @@
       renderProfile();
       renderProfileStats();
       syncTopToggles();
+      setTimeout(applyPixelImages, 30);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
