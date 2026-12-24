@@ -1089,7 +1089,7 @@
           </div>
           <div class="floor-shadow"></div>
         </div>
-        <p style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:-4px;">Arraste para girar o maço ou toque para avaliar / gerar Story</p>
+        <p style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:-4px;">Arraste para girar o maço ou toque para avaliar</p>
 
         <!-- Status Semanal + Botão +1 -->
         <div class="weekly-card">
@@ -1111,7 +1111,7 @@
 
           <div class="home-cta-row">
             <button type="button" class="btn-primary-red" onclick="quickSmokeOne()">+1 Cigarro</button>
-            <button type="button" class="btn-secondary-dark" onclick="openLogModal(getActivePack().id)">Avaliar / Story</button>
+            <button type="button" class="btn-secondary-dark" onclick="openLogModal(getActivePack().id)" title="Avaliar / Compartilhar">Avaliar</button>
           </div>
         </div>
       </section>
@@ -1121,7 +1121,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">Catálogo Oficial</h2>
-            <p class="section-sub">101 maços no catálogo • Toque para loggar ou criar Story</p>
+            <p class="section-sub">101 maços no catálogo • Toque para loggar</p>
           </div>
           <button type="button" class="btn-primary-red" style="padding: 9px 12px; font-size: 12px;" onclick="openNewPackModal()">+ Maço</button>
         </div>
@@ -1183,11 +1183,11 @@
         </div>
 
         <div style="display:flex;gap:8px;">
-          <input id="add-friend-input" type="text" class="text-input" placeholder="Adicionar amigo por @arroba..." />
+          <input id="add-friend-input" type="text" class="text-input" placeholder="Buscar usuário por nome ou @arroba..." oninput="searchUsers(this.value)" autocomplete="off" />
           <button type="button" class="btn-primary-red" style="padding:0 16px;white-space:nowrap;" onclick="addFriendByHandle()">Seguir</button>
         </div>
 
-        <div id="friends-list" class="diary-list"></div>
+        <div id="user-search-results"></div><div class="weekly-label" style="margin-top:18px;">Feed</div><div id="friends-feed"></div><div class="weekly-label" style="margin-top:18px;">Amigos</div><div id="friends-list" class="diary-list"></div>
       </section>
 
       <!-- ==================== 5. PERFIL & NUVEM FIREBASE ==================== -->
@@ -1254,7 +1254,7 @@
         </div>
       </section>
 
-    </main>
+    <footer id="app-social-footer" style="display:none;text-align:center;padding:28px 0 90px;color:var(--text-muted);font-size:13px;"><div style="display:flex;justify-content:center;gap:22px;align-items:center;"><span style="display:inline-flex;gap:6px;align-items:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-label="X"><path d="M18.9 2H22l-6.8 7.8L23.3 22h-6.3l-4.9-6.4L6.5 22H3.4l7.3-8.3L1 2h6.5l4.4 5.9L18.9 2zm-1.1 18h1.7L7.6 3.9H5.7L17.8 20z"/></svg>@emostalook</span><span style="display:inline-flex;gap:6px;align-items:center;"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-label="Instagram"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@emostalook</span></div></footer></main>
 
     <!-- Barra de Navegação Inferior Android (5 Abas) -->
     <nav class="bottom-nav">
@@ -1373,7 +1373,6 @@
             <circle cx="12" cy="12" r="4"/>
             <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
           </svg>
-          Gerar Story
         </button>
         <button type="button" class="btn-primary-red" onclick="submitLog()">SALVAR REGISTRO</button>
       </div>
@@ -4358,7 +4357,7 @@
               </div>
               ${l.review ? `<p class="diary-review">${esc(l.review)}</p>` : ''}
               <div style="margin-top:6px;display:flex;gap:6px;">
-                <button type="button" class="story-mini-btn" onclick="openStoryFromDiary('${l.id}')">Story 9:16</button>
+                <button type="button" class="story-mini-btn" onclick="openStoryFromDiary('${l.id}')" title="Compartilhar no Instagram"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-label="Instagram"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></button>
                 <button type="button" class="story-mini-btn" onclick="toggleComments('${l.id}')">💬 ${(l.comments || []).length}</button>
               </div>
               <div id="comments-${l.id}" style="display:none;margin-top:8px;">${renderComments(l, null)}</div>
@@ -4380,7 +4379,38 @@
     // =========================================================================
     const OWNER_HANDLE = '@emostalook';
     function crown(handle) { return (handle || '').toLowerCase() === OWNER_HANDLE ? ' <span title="Dono do BurnBoxd"><svg width="16" height="16" viewBox="0 0 24 24" fill="#F5C518" stroke="#B8860B" stroke-width="1" style="vertical-align:-2px;display:inline-block;"><path d="M3 18h18M4 18L2.5 8l5.5 4L12 5l4 7 5.5-4L20 18H4z"/></svg></span>' : ''; }
-    function renderFriends() {
+    function searchUsers(q) {
+      const box = document.getElementById('user-search-results'); if (!box) return;
+      q = (q || '').trim().toLowerCase().replace(/^@/, '');
+      if (!q) { box.innerHTML = ''; return; }
+      const res = Object.entries(cloud.users || {}).filter(([uid,u]) => uid !== cloud.uid && (((u.name||'').toLowerCase().includes(q)) || ((u.handle||'').toLowerCase().includes(q))));
+      box.innerHTML = res.length ? '<div style="border:1px solid #333;border-radius:14px;margin-top:8px;overflow:hidden;">' + res.map(([uid,u]) => {
+        const ini=(u.name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+        const fol=(state.following||[]).includes(uid);
+        return '<div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid #222;cursor:pointer;" onclick="openUserProfile(\''+uid+'\')"><div class="avatar-circle">'+(u.avatar?'<img src="'+esc(u.avatar)+'" />':ini)+'</div><div style="flex:1;min-width:0;"><b>'+esc(u.name||'Perfil')+'</b><div style="color:var(--text-muted);font-size:12px;">'+esc(u.handle||'')+crown(u.handle)+'</div></div><button type="button" class="pill-btn'+(fol?' active':'')+'" onclick="event.stopPropagation();toggleFollowUser(\''+uid+'\');searchUsers(document.getElementById(\'add-friend-input\').value)">'+(fol?'Seguindo':'Seguir')+'</button></div>';
+      }).join('') + '</div>' : '<p class="section-sub" style="margin-top:8px;">Nenhum usuário encontrado.</p>';
+    }
+    function timeAgo(ts) { const d=Date.now()-ts; if(d<60000)return'agora'; if(d<3600000)return Math.floor(d/60000)+'min'; if(d<86400000)return Math.floor(d/3600000)+'h'; return Math.floor(d/86400000)+'d'; }
+    function renderFeed() {
+      const box=document.getElementById('friends-feed'); if(!box) return;
+      const posts=[];
+      Object.entries(cloud.users||{}).forEach(([uid,u])=>{ (u.logs||[]).filter(l=>!['l1','l2','l3'].includes(l.id)).forEach(l=>posts.push({uid,u,l})); });
+      posts.sort((a,b)=>(b.l.timestamp||b.l.ts||0)-(a.l.timestamp||a.l.ts||0));
+      box.innerHTML = posts.slice(0,50).map(({uid,u,l})=>{
+        const pk=state.packs.find(x=>x.id===l.packId);
+        const ini=(u.name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+        const comments=l.comments||[];
+        return '<article style="border-bottom:1px solid #222;padding:14px 2px;"><div style="display:flex;gap:10px;align-items:center;cursor:pointer;" onclick="openUserProfile(\''+uid+'\')"><div class="avatar-circle">'+(u.avatar?'<img src="'+esc(u.avatar)+'" />':ini)+'</div><div><b>'+esc(u.name||'Perfil')+'</b> <span style="color:var(--text-muted);font-size:12px;">'+esc(u.handle||'')+crown(u.handle)+' • '+timeAgo(l.timestamp||l.ts||Date.now())+'</span></div></div>'
+        +'<div style="display:flex;gap:12px;margin-top:10px;"><div style="width:56px;flex-shrink:0;">'+(pk?renderPack2D(pk):'')+'</div><div style="min-width:0;"><b>'+esc(pk?pk.brand+' '+pk.variant:l.packId)+'</b> <span style="color:#00E054;">'+'★'.repeat(Math.floor(l.rating||0))+'</span>'+(l.favorite?' <span style="color:#FF8000;">♥</span>':'')+(l.review?'<div style="color:#D4D4DC;font-size:13px;margin-top:4px;">'+esc(l.review)+'</div>':'')+'</div></div>'
+        +'<div style="margin-top:10px;"><button type="button" class="pill-btn" onclick="toggleComments(\''+l.id+'\')">💬 '+comments.length+'</button></div>'
+        +'<div id="comments-'+l.id+'" style="display:'+(window.__openComments&&window.__openComments[l.id]?'block':'none')+';margin-top:10px;">'
+        + comments.map(c=>'<div style="padding:6px 0;border-top:1px solid #1c1c1c;font-size:13px;"><b>'+esc(c.name||'')+'</b> <span style="color:var(--text-muted);">'+esc(c.handle||'')+'</span><div>'+esc(c.text||'')+'</div></div>').join('')
+        +'<div style="display:flex;gap:8px;margin-top:8px;"><input id="comment-input-'+l.id+'" class="text-input" maxlength="280" placeholder="Comentar..." /><button type="button" class="pill-btn" onclick="postComment(\''+l.id+'\',\''+uid+'\')">Enviar</button></div></div></article>';
+      }).join('') || '<p class="section-sub">Sem posts ainda.</p>';
+      setTimeout(applyPixelImages,0);
+    }
+    function toggleComments(logId){ window.__openComments=window.__openComments||{}; window.__openComments[logId]=!window.__openComments[logId]; const el=document.getElementById('comments-'+logId); if(el) el.style.display=window.__openComments[logId]?'block':'none'; }
+    function renderFriends() { renderFeed();
       document.getElementById('friends-live-count').textContent = `${state.friends.length} ativos`;
       if (!state.friends.length) {
         document.getElementById('friends-list').innerHTML = '<p class="section-sub" style="padding:16px 4px;">Nenhum amigo por aqui ainda. Mande o link do BurnBoxd pra eles, peça pra definirem nome e @arroba no Perfil e adicione pelo @arroba acima.</p>';
@@ -4980,6 +5010,7 @@
         const n = document.getElementById('nav-' + t);
         if (n) n.classList.toggle('active', t === tab || (tab === 'sub' && t === 'profile'));
       });
+      const f=document.getElementById('app-social-footer'); if(f) f.style.display = tab==='home' ? 'none' : 'block';
       window.scrollTo(0, 0);
     }
 
