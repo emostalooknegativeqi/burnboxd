@@ -1114,7 +1114,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">Catálogo Oficial</h2>
-            <p class="section-sub">94 maços no catálogo • Toque para loggar ou criar Story</p>
+            <p class="section-sub">101 maços no catálogo • Toque para loggar ou criar Story</p>
           </div>
           <button type="button" class="btn-primary-red" style="padding: 9px 12px; font-size: 12px;" onclick="openNewPackModal()">+ Maço</button>
         </div>
@@ -2522,6 +2522,13 @@
       { id: 'kent-mix-purple', brand: 'Kent', variant: 'Mix Purple Twist', category: 'Cápsula', price: 12.0, sideBg: '#1E0B36', topBg: '#1E0B36' },
       { id: 'kent-mix-red', brand: 'Kent', variant: 'Mix Red Twist', category: 'Cápsula', price: 12.0, sideBg: '#2A0812', topBg: '#2A0812' },
       { id: 'kent-mix-green', brand: 'Kent', variant: 'Mix Green Twist', category: 'Cápsula', price: 12.0, sideBg: '#04291E', topBg: '#04291E' },
+      { id: 'camel-kretek-mild', brand: 'Camel', variant: 'Kretek Mild', category: 'Cápsula', price: 12.0, sideBg: '#2C1810', topBg: '#2C1810' },
+      { id: 'rothmans-click-purple', brand: 'Rothmans', variant: 'Click Purple', category: 'Cápsula', price: 12.0, sideBg: '#1E0B36', topBg: '#122354', capsules: ['#A855F7'] },
+      { id: 'rothmans-double-click', brand: 'Rothmans', variant: 'Double Click', category: 'Cápsula', price: 12.5, sideBg: '#0E1F47', topBg: '#09132B', capsules: ['#10B981','#00B4D8'] },
+      { id: 'rothmans-click-sense', brand: 'Rothmans', variant: 'Click Sense', category: 'Cápsula', price: 12.0, sideBg: '#123A7A', topBg: '#123A7A', capsules: ['#38BDF8'] },
+      { id: 'rothmans-purple-boost', brand: 'Rothmans', variant: 'Purple Boost', category: 'Cápsula', price: 12.5, sideBg: '#240E42', topBg: '#240E42', capsules: ['#C084FC'] },
+      { id: 'rothmans-tropical-boost', brand: 'Rothmans', variant: 'Tropical Boost', category: 'Cápsula', price: 12.5, sideBg: '#0C2340', topBg: '#0C2340', capsules: ['#F97316','#84CC16'] },
+      { id: 'rothmans-ice-boost', brand: 'Rothmans', variant: 'Ice Boost', category: 'Cápsula', price: 12.5, sideBg: '#082442', topBg: '#082442', capsules: ['#22D3EE'] },
       { id: 'camel-kretek-menthol', brand: 'Camel', variant: 'Kretek Menthol', category: 'Cápsula', price: 12.0, sideBg: '#052E2B', topBg: '#052E2B' },
       { id: 'camel-kretek-berry', brand: 'Camel', variant: 'Kretek Berry', category: 'Cápsula', price: 12.0, sideBg: '#2B0918', topBg: '#2B0918' },
       { id: 'lm-kretek', brand: 'L&M', variant: 'Kretek', category: 'Cápsula', price: 12.0, sideBg: '#1C1411', topBg: '#1C1411' },
@@ -2574,6 +2581,13 @@
       'kent-mix-purple': { bg:['#1E0B36','#0E041C'], chev:['#7E22CE','#581C87'], ink:'#FFFFFF', accent:'#C084FC', caps:['#C084FC'] },
       'kent-mix-red': { bg:['#2A0812','#16040A'], chev:['#E11D48','#881337'], ink:'#FFFFFF', accent:'#F43F5E', caps:['#F43F5E'] },
       'kent-mix-green': { bg:['#04291E','#02140F'], chev:['#10B981','#065F46'], ink:'#FFFFFF', accent:'#34D399', caps:['#34D399'] },
+      'camel-kretek-mild': { bg:['#2C1810','#1A0E08'], chev:['#D4AF37','#8A6D1F'], ink:'#FFFFFF', accent:'#D4AF37', caps:[] },
+      'rothmans-click-purple': { bg:['#1E0B36','#122354'], chev:['#8B5CF6','#5B21B6'], ink:'#FFFFFF', accent:'#A855F7', caps:['#A855F7'] },
+      'rothmans-double-click': { bg:['#0E1F47','#09132B'], chev:['#00B4D8','#10B981'], ink:'#FFFFFF', accent:'#D4AF37', caps:['#10B981','#00B4D8'] },
+      'rothmans-click-sense': { bg:['#123A7A','#0C2A5C'], chev:['#38BDF8','#2563EB'], ink:'#FFFFFF', accent:'#38BDF8', caps:['#38BDF8'] },
+      'rothmans-purple-boost': { bg:['#240E42','#160830'], chev:['#C084FC','#7C3AED'], ink:'#FFFFFF', accent:'#C084FC', caps:['#C084FC'] },
+      'rothmans-tropical-boost': { bg:['#0C2340','#07182E'], chev:['#F97316','#84CC16'], ink:'#FFFFFF', accent:'#F97316', caps:['#F97316','#84CC16'] },
+      'rothmans-ice-boost': { bg:['#082442','#051830'], chev:['#22D3EE','#0284C7'], ink:'#FFFFFF', accent:'#22D3EE', caps:['#22D3EE'] },
       'camel-kretek-menthol': { bg:['#052E2B','#021716'], ink:'#FFFFFF', accent:'#34D399', caps:[] },
       'camel-kretek-berry': { bg:['#2B0918','#17040D'], ink:'#FFFFFF', accent:'#F43F5E', caps:[] },
       'lm-kretek': { bg:['#1C1411','#0E0A08'], chev:['#7C2D12','#D97706'], ink:'#FFFFFF', accent:'#D97706', caps:[] },
@@ -4678,7 +4692,7 @@
             tx.set(ref, { uid: cloud.uid, handle: handle, updatedAt: Date.now() });
             return true;
           }));
-        }).catch(() => true);
+        }).catch(() => false);
     }
 
     function myCloudDoc() {
