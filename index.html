@@ -2697,6 +2697,7 @@
             <text x="100" y="106" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="17" fill="#FFFFFF">LUCKY</text>
             <text x="100" y="127" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="17" fill="#FFFFFF">STRIKE</text>
             <text x="100" y="146" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="6.5" letter-spacing="1.6" fill="#FFFFFF" opacity="0.9">IT'S TOASTED</text>
+            <text x="100" y="38" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="9" letter-spacing="2" fill="${ink}">1871</text>
             <text x="100" y="190" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="11" letter-spacing="2.2" fill="${ink}">${variant}</text>
           </g>${capsuleRow}${count}`;
       } else if (pack.brand === 'Camel') {
@@ -2748,7 +2749,7 @@
           <g transform="translate(0, ${yShift})">
             <circle cx="100" cy="60" r="16" fill="none" stroke="${accent}" stroke-width="1.6"/>
             <text x="100" y="64" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="8" fill="${accent}">1896</text>
-            <text x="100" y="128" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-style="italic" font-weight="700" font-size="21" fill="${ink}">Chesterfield</text>
+            <text x="100" y="130" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-style="italic" font-weight="700" font-size="24" fill="${ink}">Chesterfield</text>
             <text x="100" y="162" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="10.5" letter-spacing="2.8" fill="${accent}">${variant}</text>
           </g>${capsuleRow}${count}`;
       } else if (pack.brand === 'L&M') {
@@ -2780,6 +2781,7 @@
         body = base + `<g transform="translate(0, ${yShift})">
             <polygon points="42,78 100,44 158,78" fill="none" stroke="${accent}" stroke-width="2"/>
             ${[58,78,100,122,142].map(x => `<line x1="${x}" y1="86" x2="${x}" y2="118" stroke="${accent}" stroke-width="3"/>`).join('')}
+            <path d="M92,92 L108,92 L108,104 Q108,114 100,118 Q92,114 92,104 Z" fill="${accent}"/><text x="100" y="108" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="13" fill="#FFFFFF">P</text>
             <line x1="42" y1="126" x2="158" y2="126" stroke="${accent}" stroke-width="2"/>
             <text x="100" y="158" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="17" letter-spacing="3.5" fill="${ink}">PARLIAMENT</text>
             <text x="100" y="182" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="9" letter-spacing="2.6" fill="${accent}">${variant} • RECESSED FILTER</text>
@@ -2788,8 +2790,7 @@
         body = base + `
           <rect x="10" y="10" width="180" height="192" fill="none" stroke="${accent}" stroke-width="1.2"/>
           <g transform="translate(0, ${yShift})">
-            <ellipse cx="100" cy="62" rx="24" ry="18" fill="none" stroke="${accent}" stroke-width="1.8"/>
-            <text x="100" y="67" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" fill="${accent}">PM</text>
+            <polygon points="118,44 130,44 122,80 110,80" fill="${accent}"/><polygon points="136,44 148,44 140,80 128,80" fill="${accent}" opacity="0.75"/>
             <text x="100" y="128" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="24" letter-spacing="1" fill="${ink}">Pall Mall</text>
             <text x="100" y="160" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="3" fill="${accent}">${variant}</text>
           </g>${capsuleRow}${count}`;
@@ -2826,7 +2827,7 @@
             <circle cx="100" cy="76" r="34" fill="#FFFFFF"/>
             <circle cx="100" cy="76" r="34" fill="none" stroke="${accent}" stroke-width="3"/>
             <text x="100" y="92" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="44" fill="${bg1}">8</text>
-            <text x="100" y="152" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="26" letter-spacing="4" fill="${ink}">EIGHT</text>
+            <text x="100" y="152" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-style="italic" font-weight="900" font-size="30" fill="${ink}">Eight</text>
             <text x="100" y="180" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="3" fill="${accent}">${variant}</text>
           </g>${count}`;
       } else if (pack.brand === 'Dallas') {
