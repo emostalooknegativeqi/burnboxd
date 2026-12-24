@@ -1113,7 +1113,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">Catálogo Oficial</h2>
-            <p class="section-sub">86 maços no catálogo • Toque para loggar ou criar Story</p>
+            <p class="section-sub">73 maços no catálogo • Toque para loggar ou criar Story</p>
           </div>
           <button type="button" class="btn-primary-red" style="padding: 9px 12px; font-size: 12px;" onclick="openNewPackModal()">+ Maço</button>
         </div>
@@ -1471,6 +1471,7 @@
     // =========================================================================
     // 2. CATÁLOGO DE 85 MAÇOS FAMOSOS NO BRASIL
     // =========================================================================
+    const REMOVED_PACKS = ['benson-hedges-gold','jps-red','davidoff-classic','davidoff-gold','vogue-menthe','esse-menthol','djarum-black','djarum-super','gudang-garam','gudang-garam-surya','sobranie-black','palermo-original','hudson-original','broadway-original']; // nao vendidos no Brasil
     const DEFAULT_PACKS = [
       {
         id: 'camel-blue',
@@ -3327,8 +3328,8 @@
         const saved = localStorage.getItem(STORE_KEY);
         if (saved) {
           const data = JSON.parse(saved);
-          state.packs = Array.isArray(data.packs) && data.packs.length ? data.packs : [...DEFAULT_PACKS];
-          DEFAULT_PACKS.forEach(dp => {
+          state.packs = (Array.isArray(data.packs) && data.packs.length ? data.packs : [...DEFAULT_PACKS]).filter(x => !REMOVED_PACKS.includes(x.id));
+          DEFAULT_PACKS.filter(dp => !REMOVED_PACKS.includes(dp.id)).forEach(dp => {
             const existing = state.packs.find(x => x.id === dp.id);
             if (!existing) state.packs.push(dp);
             else Object.assign(existing, dp, { customPhoto: existing.customPhoto || '' });
@@ -3346,7 +3347,7 @@
         }
       } catch (e) {}
 
-      state.packs = [...DEFAULT_PACKS];
+      state.packs = DEFAULT_PACKS.filter(dp => !REMOVED_PACKS.includes(dp.id));
       state.friends = [];
       state.logs = [];
       state.activePack = { packId: 'camel-blue', smoked: 0, total: 20 };
