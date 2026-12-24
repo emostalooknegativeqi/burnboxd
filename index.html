@@ -1179,7 +1179,7 @@
         <div class="lb-filter" id="diary-filters">
           <button type="button" class="pill-btn active" data-filter="all" onclick="setDiaryFilter('all')">Todos</button>
           <button type="button" class="pill-btn" data-filter="reviews" onclick="setDiaryFilter('reviews')">Reviews</button>
-          <button type="button" class="pill-btn" data-filter="favorites" onclick="setDiaryFilter('favorites')">♥ Favoritos</button>
+          <button type="button" class="pill-btn" data-filter="favorites" onclick="setDiaryFilter('favorites')">Favoritos</button>
           <button type="button" class="pill-btn" data-filter="packs" onclick="setDiaryFilter('packs')">Maços</button>
         </div>
         <div id="diary-list" class="diary-list"></div>
@@ -1344,7 +1344,7 @@
           </div>
           <p id="modal-pack-specs" class="section-sub" style="margin-top: 4px;"></p>
           <div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap;">
-            <button id="btn-modal-fav" type="button" class="pill-btn" onclick="toggleModalFav()">♡ Favorito</button>
+            <button id="btn-modal-fav" type="button" class="pill-btn" onclick="toggleModalFav()">Favorito</button>
             <button id="btn-modal-watch" type="button" class="pill-btn" onclick="toggleWatchlist()">＋ Quero fumar</button>
             <button id="btn-modal-delete" type="button" class="pill-btn" style="display:none;color:#FF5A5A;" onclick="deleteCustomPack()">🗑 Remover maço</button>
             <label class="pill-btn" style="cursor: pointer;">
@@ -3791,7 +3791,7 @@
       });
 
       const favBtn = document.getElementById('btn-modal-fav');
-      favBtn.textContent = state.modalFav ? '♥ Favorito' : '♡ Favorito';
+      favBtn.innerHTML = BIC_ICON + ' Favorito';
       favBtn.classList.toggle('active', state.modalFav);
       if (typeof updateWatchButton === 'function') updateWatchButton();
 
@@ -4370,7 +4370,7 @@
               </div>
               <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
                 <span class="lb-stars">${stars}</span>
-                ${l.favorite ? '<span class="lb-heart">♥</span>' : ''}
+                ${l.favorite ? BIC_ICON : ''}
                 <span style="font-size:11px;color:var(--text-muted);">${time}</span>
                 <span class="tag-pill">${badgeTxt}</span>
               </div>
@@ -4412,6 +4412,7 @@
       cloud.db.collection('posts').add({type:'repost',uid:cloud.uid,name:state.profile.name,handle:state.profile.handle,avatar:state.profile.avatar||'',text:post.text||'',origName:post.name,origHandle:post.handle,ts:Date.now(),likedBy:[],repostedBy:[],comments:[]}).then(()=>toast('Repostado!')); }
     function commentPost(id){ const input=document.getElementById('comment-input-'+id); const t=(input.value||'').trim().slice(0,280); if(!t||!cloud.db) return;
       cloud.db.collection('posts').doc(id).update({comments: firebase.firestore.FieldValue.arrayUnion({uid:cloud.uid,name:state.profile.name,handle:state.profile.handle,text:t,ts:Date.now()})}).then(()=>{input.value='';}); }
+    const BIC_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:-2px;display:inline-block;"><path d="M15.5 2.5c1.8 2.2 2.6 4 2.6 5.6a3.1 3.1 0 1 1-6.2 0c0-1 .4-2 1.1-3 .3 1 .9 1.6 1.7 2-.2-1.7.1-3.2.8-4.6z" fill="#FF1E38"/><rect x="9" y="12" width="6" height="10" rx="1.5" fill="#FF1E38"/><rect x="9" y="12" width="6" height="3" fill="#8B0016"/></svg>';
     const SMOKE_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#FF1E38" style="vertical-align:-2px;display:inline-block;"><path d="M7 18a4 4 0 1 1 .6-7.96A5.5 5.5 0 0 1 18.3 8.6 4.5 4.5 0 0 1 17.5 18H7z"/></svg>';
     function smokeRating(r){ return SMOKE_ICON.repeat(Math.round(r||0)); }
     function searchUsers(q) {
@@ -4438,7 +4439,7 @@
         const comments=l.comments||[];
         return '<article style="border-bottom:1px solid #222;padding:14px 2px;"><div style="display:flex;gap:10px;align-items:center;cursor:pointer;" onclick="openUserProfile(\''+uid+'\')"><div class="avatar-circle">'+(u.avatar?'<img src="'+esc(u.avatar)+'" />':ini)+'</div><div><b>'+esc(u.name||'Perfil')+'</b> <span style="color:var(--text-muted);font-size:12px;">'+esc(u.handle||'')+crown(u.handle)+' • '+timeAgo(l.timestamp||l.ts||Date.now())+'</span></div></div>'
         +(l.tweet ? '<div style="margin-top:10px;font-size:15px;">'+(l.origName?'<div style="color:var(--text-muted);font-size:12px;">🔁 repost de '+esc(l.origName)+'</div>':'')+esc(l.text||'')+'</div>'
-          : '<div style="display:flex;gap:12px;margin-top:10px;"><div style="width:56px;flex-shrink:0;">'+(pk?renderPack2D(pk):'')+'</div><div style="min-width:0;"><b>'+esc(pk?pk.brand+' '+pk.variant:l.packId)+'</b> <span style="color:#FF1E38;">'+smokeRating(l.rating||0)+'</span>'+(l.favorite?' <span style="color:#FF1E38;">♥</span>':'')+(l.review?'<div style="color:#D4D4DC;font-size:13px;margin-top:4px;">'+esc(l.review)+'</div>':'')+'</div></div>')
+          : '<div style="display:flex;gap:12px;margin-top:10px;"><div style="width:56px;flex-shrink:0;">'+(pk?renderPack2D(pk):'')+'</div><div style="min-width:0;"><b>'+esc(pk?pk.brand+' '+pk.variant:l.packId)+'</b> <span style="color:#FF1E38;">'+smokeRating(l.rating||0)+'</span>'+(l.favorite?' ' + BIC_ICON:'')+(l.review?'<div style="color:#D4D4DC;font-size:13px;margin-top:4px;">'+esc(l.review)+'</div>':'')+'</div></div>')
         +'<div style="margin-top:10px;display:flex;gap:8px;">'
         +(l.tweet ? '<button type="button" class="pill-btn'+((l.likedBy||[]).includes(cloud.uid)?' active':'')+'" onclick="toggleFirePost(\''+l.id+'\')">🔥 '+(l.likedBy||[]).length+'</button>' : '<button type="button" class="pill-btn">🔥</button>')
         +'<button type="button" class="pill-btn" onclick="toggleComments(\''+l.id+'\')">💬 '+comments.length+'</button>'
@@ -4539,7 +4540,7 @@
         row('Maços', packs.length) + row('Diário', logs.length) + row('Reviews', reviews.length) +
         row('Quero fumar', (u.watchlist || []).length) + row('Seguindo', following) + row('Seguidores', followers) + '</div>' +
         '<div class="weekly-label" style="margin-top:18px;">Diário</div>' +
-        (logs.length ? logs.slice().sort((a,b)=>(b.timestamp||b.ts||0)-(a.timestamp||a.ts||0)).map(l => { const pk = state.packs.find(x=>x.id===l.packId); return '<div style="padding:10px 0;border-bottom:1px solid #222;"><b>' + esc(pk ? pk.brand + ' ' + pk.variant : l.packId) + '</b> <span style="color:#FF1E38;">' + smokeRating(l.rating||0) + '</span>' + (l.favorite ? ' <span style="color:#FF1E38;">♥</span>' : '') + (l.review ? '<div style="color:#D4D4DC;font-size:12px;">' + esc(l.review) + '</div>' : '') + '</div>'; }).join('') : '<p class="section-sub">Sem logs.</p>');
+        (logs.length ? logs.slice().sort((a,b)=>(b.timestamp||b.ts||0)-(a.timestamp||a.ts||0)).map(l => { const pk = state.packs.find(x=>x.id===l.packId); return '<div style="padding:10px 0;border-bottom:1px solid #222;"><b>' + esc(pk ? pk.brand + ' ' + pk.variant : l.packId) + '</b> <span style="color:#FF1E38;">' + smokeRating(l.rating||0) + '</span>' + (l.favorite ? ' ' + BIC_ICON : '') + (l.review ? '<div style="color:#D4D4DC;font-size:12px;">' + esc(l.review) + '</div>' : '') + '</div>'; }).join('') : '<p class="section-sub">Sem logs.</p>');
       setTimeout(applyPixelImages, 0);
     }
     function toggleFollowUser(uid) {
@@ -5143,7 +5144,7 @@
         const fav = myLogs.some(l => l.favorite);
         return `<div onclick="openLogModal('${pack.id}')" style="cursor:pointer;">${renderPack2D(pack)}
           <div style="font-size:10px;color:var(--text-muted);margin-top:3px;text-align:center;line-height:1.3;">${esc(pack.brand)} ${esc(pack.variant)}</div>
-          ${best ? `<div style="text-align:center;"><span class="lb-stars" style="font-size:11px;">${smokeRating(best)}</span>${fav ? ' <span class="lb-heart" style="font-size:11px;">♥</span>' : ''}</div>` : ''}
+          ${best ? `<div style="text-align:center;"><span class="lb-stars" style="font-size:11px;">${smokeRating(best)}</span>${fav ? ' ' + BIC_ICON : ''}</div>` : ''}
         </div>`;
       }).join('') + '</div>';
     }
@@ -5180,7 +5181,7 @@
       } else if (kind === 'likes') {
         const ids = [...new Set(state.logs.filter(l => l.favorite).map(l => l.packId))];
         sub.textContent = `${ids.length} maços favoritados`;
-        box.innerHTML = packGrid(ids, 'Nenhum favorito ainda. Marca ♥ num log.');
+        box.innerHTML = packGrid(ids, 'Nenhum favorito ainda. Marca o isqueiro num log.');
       } else if (kind === 'reviews' || kind === 'diary') {
         sub.textContent = kind === 'reviews' ? 'Seus logs com review' : 'Todos os seus logs';
         const keep = diaryFilter;
