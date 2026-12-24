@@ -3308,10 +3308,12 @@
     }
 
     function render3DPackFaces(pack) {
-      const sideBg = pack.sideBg || '#8B0016';
-      const topBg = pack.topBg || sideBg;
-      const lightColors = ['#FFFFFF', '#FAF8F3', '#F4F2EC', '#EBB624', '#D9C38C', '#B5D3E7'];
-      const txtColor = lightColors.includes(sideBg) ? '#111111' : '#FFFFFF';
+      // Borda/lateral/topo: cor predominante da arte frontal (sem a tarja ANVISA)
+      const artSpec = (typeof PACK_ART !== 'undefined' && PACK_ART[pack.id]) || null;
+      const sideBg = (artSpec && artSpec.bg && artSpec.bg[0]) || pack.sideBg || '#8B0016';
+      const topBg = sideBg;
+      const _lum = (() => { const h = sideBg.replace('#',''); if (h.length < 6) return 0; const r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16); return (0.299*r+0.587*g+0.114*b)/255; })();
+      const txtColor = _lum > 0.62 ? '#111111' : '#FFFFFF';
 
       document.getElementById('face-front').innerHTML = getPackFrontHTML(pack);
       const warnIdx = (([...pack.id].reduce((a, c) => a + c.charCodeAt(0), 0) + (typeof warnRotation === 'number' ? warnRotation : 0)) % 7) + 1;
@@ -4408,7 +4410,7 @@
       const reviews = logs.filter(l => l.review);
       switchTab('sub');
       document.getElementById('sub-title').textContent = u.name || 'Perfil';
-      document.getElementById('sub-subtitle').innerHTML = esc(u.handle || '') + crown(u.handle) + (u.bio ? ' • ' + esc(u.bio) : '');
+      document.getElementById('sub-sub').innerHTML = esc(u.handle || '') + crown(u.handle) + (u.bio ? ' • ' + esc(u.bio) : '');
       const grid = ids => ids.length ? '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">' + ids.map(id => { const pk = state.packs.find(x => x.id === id); return pk ? '<div onclick="openLogModal(\'' + id + '\')">' + renderPack2D(pk) + '</div>' : ''; }).join('') + '</div>' : '<p class="section-sub">Nada aqui ainda.</p>';
       document.getElementById('sub-content').innerHTML =
         '<div class="weekly-label">Favoritos</div>' + grid(favs) +
