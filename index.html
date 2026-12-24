@@ -1113,7 +1113,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">Catálogo Oficial</h2>
-            <p class="section-sub">79 maços no catálogo • Toque para loggar ou criar Story</p>
+            <p class="section-sub">77 maços no catálogo • Toque para loggar ou criar Story</p>
           </div>
           <button type="button" class="btn-primary-red" style="padding: 9px 12px; font-size: 12px;" onclick="openNewPackModal()">+ Maço</button>
         </div>
@@ -1471,7 +1471,7 @@
     // =========================================================================
     // 2. CATÁLOGO DE 85 MAÇOS FAMOSOS NO BRASIL
     // =========================================================================
-    const REMOVED_PACKS = ['benson-hedges-gold','jps-red','davidoff-classic','davidoff-gold','vogue-menthe','esse-menthol','djarum-black','djarum-super','gudang-garam','gudang-garam-surya','sobranie-black','palermo-original','hudson-original','broadway-original']; // nao vendidos no Brasil
+    const REMOVED_PACKS = ['jps-red','davidoff-classic','davidoff-gold','vogue-menthe','esse-menthol','djarum-super','gudang-garam-surya','sobranie-black','palermo-original','hudson-original','broadway-original','fox-original','classic-original','gift-original','san-marino-original','carlton-azul','free-azul','pall-mall-double-click']; // nao vendidos no Brasil
     const DEFAULT_PACKS = [
       {
         id: 'camel-blue',
@@ -2426,7 +2426,7 @@
       {
         id: 'lucky-strike-purple-mix',
         brand: 'Lucky Strike',
-        variant: 'Purple Mix',
+        variant: 'Remix',
         category: 'Mentolados',
         capacity: 20,
         sideBg: '#241040',
@@ -2512,7 +2512,9 @@
       { id: 'lucky-double-click-purple', brand: 'Lucky Strike', variant: 'Double Click Purple', category: 'Cápsula', price: 13.0, nicotine: '0.7mg', tar: '8mg', co: '9mg', sideBg: '#FFFFFF', topBg: '#EDEDF2', capsules: ['#7C3AED', '#35C759'] },
       { id: 'pall-mall-double-click', brand: 'Pall Mall', variant: 'Double Click', category: 'Cápsula', price: 11.5, nicotine: '0.7mg', tar: '8mg', co: '9mg', sideBg: '#FFFFFF', topBg: '#EDEDF2', capsules: ['#2E9BFF', '#35C759'] },
       { id: 'camel-activate-purple', brand: 'Camel', variant: 'Activate Purple', category: 'Cápsula', price: 13.5, nicotine: '0.7mg', tar: '8mg', co: '9mg', sideBg: '#F4EFE6', topBg: '#E4D9C6', capsules: ['#7C3AED'] },
-      { id: 'chesterfield-purple-mix', brand: 'Chesterfield', variant: 'Purple Mix', category: 'Cápsula', price: 12.0, nicotine: '0.7mg', tar: '8mg', co: '9mg', sideBg: '#2A1450', topBg: '#1C0E38', capsules: ['#A855F7', '#35C759'] }
+      { id: 'dunhill-double-capsule', brand: 'Dunhill', variant: 'Double Capsule', category: 'Cápsula', price: 15.0, sideBg: '#090D16', topBg: '#090D16' },
+      { id: 'lm-forward', brand: 'L&M', variant: 'Forward', category: 'Cápsula', price: 11.0, sideBg: '#090D16', topBg: '#090D16' },
+      { id: 'chesterfield-purple-mix', brand: 'Chesterfield', variant: 'Remix', category: 'Cápsula', price: 12.0, nicotine: '0.7mg', tar: '8mg', co: '9mg', sideBg: '#2A1450', topBg: '#1C0E38', capsules: ['#A855F7', '#35C759'] }
     ];
 
     // =========================================================================
@@ -2537,6 +2539,8 @@
       'lucky-double-click-purple': { bg:['#FFFFFF','#EFEFF5'], chev:['#7C3AED','#4C1D95'], ink:'#1B1B22', accent:'#7C3AED', capsules:['#7C3AED','#35C759'] },
       'pall-mall-double-click': { bg:['#FFFFFF','#EFEFF5'], chev:['#2E9BFF','#35C759'], ink:'#123A7A', accent:'#2E9BFF', capsules:['#2E9BFF','#35C759'] },
       'camel-activate-purple': { bg:['#F7F1E3','#E9DCC0'], chev:['#7C3AED','#4C1D95'], ink:'#3B2A12', accent:'#7C3AED', capsules:['#7C3AED'] },
+      'dunhill-double-capsule': { bg:['#090D16','#05070C'], chev:['#22C55E','#8B5CF6'], ink:'#FFFFFF', accent:'#94A3B8', caps:['#22C55E','#8B5CF6'] },
+      'lm-forward': { bg:['#090D16','#05070C'], chev:['#0284C7','#22D3EE'], ink:'#FFFFFF', accent:'#22D3EE', caps:['#0284C7','#22D3EE'] },
       'chesterfield-purple-mix': { bg:['#2A1450','#160A30'], chev:['#A855F7','#35C759'], ink:'#FFFFFF', accent:'#A855F7', capsules:['#A855F7','#35C759'] },
       'marlboro-red': { bg:['#FFFFFF','#F1EDE4'], chev:['#D4001A','#A80014'], ink:'#141414', accent:'#D4001A', caps:[] },
       'marlboro-gold': { bg:['#FBF7EA','#F1E8CF'], chev:['#DFBE74','#B38B3F'], ink:'#B38B3F', accent:'#D4AF37', caps:[] },
@@ -2549,9 +2553,9 @@
       'marlboro-fresh-mint': { bg:['#FFFFFF','#ECFDF5'], chev:['#10B981','#047857'], ink:'#064E3B', accent:'#10B981', caps:['#10B981'] },
       'marlboro-ice-burst': { bg:['#071B2E','#030C17'], chev:['#0284C7','#0E7490'], ink:'#FFFFFF', accent:'#22D3EE', caps:['#22D3EE'] },
       'marlboro-filter-plus': { bg:['#F8FAFC','#E8EDF3'], chev:['#D4001A','#A80014'], ink:'#0F172A', accent:'#94A3B8', caps:[] },
-      'marlboro-red-selection': { bg:['#F7F3E8','#EDE4D0'], chev:['#C8102E','#8B0015'], ink:'#8B0015', accent:'#D4AF37', caps:[], selection:1 },
-      'marlboro-gold-selection': { bg:['#F7F3E8','#EDE4D0'], chev:['#C9A659','#9E7B32'], ink:'#9E7B32', accent:'#D4AF37', caps:[], selection:1 },
-      'marlboro-blue-selection': { bg:['#F7F3E8','#EDE4D0'], chev:['#1D4ED8','#172554'], ink:'#172554', accent:'#CBD5E1', caps:[], selection:1 },
+      'marlboro-red-selection': { bg:['#8B0015','#5C000E'], chev:['#C8102E','#8B0015'], ink:'#FFFFFF', accent:'#D4AF37', caps:[], selection:1 },
+      'marlboro-gold-selection': { bg:['#9E7B32','#6E551F'], chev:['#C9A659','#9E7B32'], ink:'#FFFFFF', accent:'#D4AF37', caps:[], selection:1 },
+      'marlboro-blue-selection': { bg:['#172554','#0B122E'], chev:['#1D4ED8','#172554'], ink:'#FFFFFF', accent:'#CBD5E1', caps:[], selection:1 },
       'marlboro-vista-double-burst': { bg:['#091322','#040812'], chev:['#0891B2','#059669'], ink:'#FFFFFF', accent:'#06B6D4', caps:['#06B6D4','#10B981'], vista:1 },
       'marlboro-vista-double-fusion': { bg:['#1A0B29','#0B0414'], chev:['#E11D48','#7E22CE'], ink:'#FFFFFF', accent:'#F43F5E', caps:['#F43F5E','#A855F7'], vista:1 },
       'marlboro-forest-fusion': { bg:['#041F11','#020F08'], chev:['#15803D','#065F46'], ink:'#FFFFFF', accent:'#22C55E', caps:['#22C55E','#C084FC'], vista:1 },
@@ -2656,11 +2660,10 @@
       const crest = (cx, cy, col) => `<g transform="translate(${cx},${cy})" fill="${col}">
         <path d="M-9,-16 L-6,-21 L-3,-16 L0,-22 L3,-16 L6,-21 L9,-16 L8,-13 L-8,-13 Z"/>
         <path d="M-10,-11 L10,-11 L10,2 Q10,12 0,17 Q-10,12 -10,2 Z" fill="none" stroke="${col}" stroke-width="1.6"/>
-        <path d="M-10,-2 L0,-9 L10,-2 L10,3 L0,-4 L-10,3 Z"/>
-        <circle cx="0" cy="-6" r="1.8"/>
+        <text x="0" y="7" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="9" fill="${col}">PM</text>
         <path d="M-19,12 Q-22,2 -17,-6 Q-14,-10 -11,-7 Q-14,-2 -13,4 L-11,12 Z"/>
         <path d="M19,12 Q22,2 17,-6 Q14,-10 11,-7 Q14,-2 13,4 L11,12 Z"/>
-        <path d="M-14,17 Q0,13 14,17 L12,21 Q0,18 -12,21 Z"/>
+        <path d="M-20,17 Q0,13 20,17 L18,22 Q0,18 -18,22 Z"/><text x="0" y="20.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="3.6" letter-spacing="0.8" fill="#111111">VENI · VIDI · VICI</text>
       </g>`;
       let body = '';
 
@@ -2734,10 +2737,11 @@
           </g>${count}`;
       } else if (pack.brand === 'Hollywood') {
         body = base + `
-          <polygon points="118,${26 + yShift} 62,${128 + yShift} 104,${128 + yShift} 78,${196 + yShift} 152,${92 + yShift} 108,${92 + yShift} 142,${26 + yShift}" fill="${accent}"/>
+          <polygon points="0,${168 + yShift} 200,${104 + yShift} 200,${140 + yShift} 0,${204 + yShift}" fill="#FFFFFF"/>
+          <polygon points="0,${204 + yShift} 200,${140 + yShift} 200,${148 + yShift} 0,212" fill="${accent}"/>
           <g transform="translate(0, ${yShift})">
-            <text x="34" y="108" text-anchor="middle" transform="rotate(-90 34 108)" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="24" letter-spacing="2" fill="${ink}">Hollywood</text>
-            <text x="128" y="200" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="10.5" letter-spacing="2.4" fill="${ink}">${variant}</text>
+            <text x="100" y="64" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="27" letter-spacing="2" fill="${ink}">Hollywood</text>
+            <text x="100" y="92" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="10.5" letter-spacing="2.4" fill="${accent}">${variant}</text>
           </g>${capsuleRow}`;
       } else if (pack.brand === 'Dunhill') {
         body = base + `
@@ -2797,7 +2801,6 @@
         body = base + `<g transform="translate(0, ${yShift})">
             <polygon points="42,78 100,44 158,78" fill="none" stroke="${accent}" stroke-width="2"/>
             ${[58,78,100,122,142].map(x => `<line x1="${x}" y1="86" x2="${x}" y2="118" stroke="${accent}" stroke-width="3"/>`).join('')}
-            <path d="M92,92 L108,92 L108,104 Q108,114 100,118 Q92,114 92,104 Z" fill="${accent}"/><text x="100" y="108" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="13" fill="#FFFFFF">P</text>
             <line x1="42" y1="126" x2="158" y2="126" stroke="${accent}" stroke-width="2"/>
             <text x="100" y="158" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="17" letter-spacing="3.5" fill="${ink}">PARLIAMENT</text>
             <text x="100" y="182" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="9" letter-spacing="2.6" fill="${accent}">${variant} • RECESSED FILTER</text>
@@ -2806,8 +2809,8 @@
         body = base + `
           <rect x="10" y="10" width="180" height="192" fill="none" stroke="${accent}" stroke-width="1.2"/>
           <g transform="translate(0, ${yShift})">
-            <polygon points="118,44 130,44 122,80 110,80" fill="${accent}"/><polygon points="136,44 148,44 140,80 128,80" fill="${accent}" opacity="0.75"/>
-            <text x="100" y="128" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="24" letter-spacing="1" fill="${ink}">Pall Mall</text>
+            <ellipse cx="100" cy="66" rx="26" ry="20" fill="none" stroke="${accent}" stroke-width="1.8"/><path d="M88,52 L94,44 L100,52 L106,44 L112,52" fill="none" stroke="${accent}" stroke-width="1.6"/><text x="100" y="72" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" fill="${accent}">PM</text>
+            <text x="100" y="128" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="24" letter-spacing="1" fill="${ink}">PALL MALL</text>
             <text x="100" y="160" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="3" fill="${accent}">${variant}</text>
           </g>${capsuleRow}${count}`;
       } else if (pack.brand === 'Vogue' || pack.brand === 'Esse') {
@@ -2843,7 +2846,7 @@
             <circle cx="100" cy="76" r="34" fill="#FFFFFF"/>
             <circle cx="100" cy="76" r="34" fill="none" stroke="${accent}" stroke-width="3"/>
             <text x="100" y="92" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="44" fill="${bg1}">8</text>
-            <text x="100" y="152" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-style="italic" font-weight="900" font-size="30" fill="${ink}">Eight</text>
+            <text x="100" y="152" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="28" letter-spacing="4" fill="${ink}">EIGHT</text>
             <text x="100" y="180" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="3" fill="${accent}">${variant}</text>
           </g>${count}`;
       } else if (pack.brand === 'Dallas') {
@@ -2898,7 +2901,7 @@
       'Camel': "'Cinzel', serif",
       'Derby': "'Archivo Black', sans-serif",
       'Hollywood': "'Barlow Condensed', sans-serif",
-      'Chesterfield': "'Playfair Display', serif",
+      'Chesterfield': "'Montserrat', sans-serif",
       'Pall Mall': "'EB Garamond', serif",
       'Kent': "'Exo 2', sans-serif",
       'L&M': "'Rubik', sans-serif",
@@ -2910,8 +2913,8 @@
       'Esse': "'Raleway', sans-serif",
       'Djarum': "'Chakra Petch', sans-serif",
       'Gudang Garam': "'Alfa Slab One', serif",
-      'Belmont': "'Montserrat', sans-serif",
-      'Hilton': "'Libre Baskerville', serif",
+      'Belmont': "'Libre Baskerville', serif",
+      'Hilton': "'Oswald', sans-serif",
       'Continental': "'Barlow Condensed', sans-serif",
       'Plaza': "'Playfair Display', serif",
       'Dallas': "'Archivo Black', sans-serif",
