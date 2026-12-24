@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo+Black&family=Barlow+Condensed:wght@700;800&family=Bebas+Neue&family=Bodoni+Moda:ital,wght@0,700;0,900;1,700&family=Chakra+Petch:wght@700&family=Cinzel:wght@600;800&family=EB+Garamond:wght@700;800&family=Exo+2:wght@700;800&family=Josefin+Sans:wght@600;700&family=Libre+Baskerville:wght@700&family=Montserrat:wght@300;500;700;800&family=Oswald:wght@500;600;700&family=PT+Sans:wght@700&family=Playfair+Display:wght@700;900&family=Raleway:wght@300;500&family=Rubik:wght@800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo+Black&family=Dancing+Script:wght@700&family=Barlow+Condensed:wght@700;800&family=Bebas+Neue&family=Bodoni+Moda:ital,wght@0,700;0,900;1,700&family=Chakra+Petch:wght@700&family=Cinzel:wght@600;800&family=EB+Garamond:wght@700;800&family=Exo+2:wght@700;800&family=Josefin+Sans:wght@600;700&family=Libre+Baskerville:wght@700&family=Montserrat:wght@300;500;700;800&family=Oswald:wght@500;600;700&family=PT+Sans:wght@700&family=Playfair+Display:wght@700;900&family=Raleway:wght@300;500&family=Rubik:wght@800;900&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
 
@@ -2600,9 +2600,9 @@
       'marlboro-forest-fusion': { bg:['#041F11','#020F08'], chev:['#15803D','#065F46'], ink:'#FFFFFF', accent:'#22C55E', caps:['#22C55E','#C084FC'], vista:1 },
       'marlboro-tropical-fusion': { bg:['#270E04','#120501'], chev:['#F97316','#B45309'], ink:'#FFFFFF', accent:'#FB923C', caps:['#FB923C','#22D3EE'], vista:1 },
       'marlboro-kretek-mint': { bg:['#1C1613','#0C0908'], chev:['#0D9488','#115E59'], ink:'#FAFAF9', accent:'#D97706', caps:['#14B8A6'] },
-      'lucky-strike-red': { bg:['#F5F3EE','#EAE6DA'], chev:['#D91E2A','#B91C1C'], ink:'#1C1C1E', accent:'#C5A059', caps:[] },
-      'lucky-strike-blue': { bg:['#F5F3EE','#EAE6DA'], chev:['#1D4ED8','#1E3A8A'], ink:'#1C1C1E', accent:'#94A3B8', caps:[] },
-      'lucky-strike-silver': { bg:['#E2E8F0','#CBD5E1'], chev:['#64748B','#475569'], ink:'#334155', accent:'#94A3B8', caps:[] },
+      'lucky-strike-red': { bg:['#D91E2A','#B91C1C'], chev:['#D91E2A','#B91C1C'], ink:'#FFFFFF', accent:'#C5A059', caps:[] },
+      'lucky-strike-blue': { bg:['#1D4ED8','#1E3A8A'], chev:['#1D4ED8','#1E3A8A'], ink:'#FFFFFF', accent:'#94A3B8', caps:[] },
+      'lucky-strike-silver': { bg:['#94A3B8','#64748B'], chev:['#64748B','#475569'], ink:'#FFFFFF', accent:'#94A3B8', caps:[] },
       'lucky-double-click': { bg:['#0D1117','#05070A'], chev:['#111827','#0B0F16'], ink:'#FFFFFF', accent:'#00C853', caps:['#22C55E','#06B6D4'] },
       'lucky-strike-fresh-ice': { bg:['#06283D','#031521'], chev:['#0284C7','#0369A1'], ink:'#FFFFFF', accent:'#BAE6FD', caps:['#38BDF8'] },
       'lucky-strike-fresh-mint-x': { bg:['#04291E','#02140F'], chev:['#059669','#047857'], ink:'#FFFFFF', accent:'#6EE7B7', caps:['#10B981'] },
@@ -2883,7 +2883,7 @@
         body = base + `<g transform="translate(0, ${yShift})">
             <path d="M10,150 Q70,110 130,140 T200,120" fill="none" stroke="${accent}" stroke-width="1.4" opacity="0.55"/>
             <path d="M0,172 Q80,132 150,160 T200,148" fill="none" stroke="${accent}" stroke-width="1" opacity="0.4"/>
-            <text x="100" y="92" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-style="italic" font-weight="900" font-size="52" fill="${ink}">L.A.</text>
+            <text x="100" y="92" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" style="font-family:'Dancing Script',cursive" font-weight="700" font-size="58" fill="${ink}">L.A.</text>
             <text x="100" y="122" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="6" fill="${pack.id === 'la-lights' ? '#111111' : '#FFFFFF'}">${variant.toUpperCase()}</text>
             <text x="100" y="146" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="9" letter-spacing="3.4" fill="${accent}">KRETEK FILTERS</text>
           </g>${count}`;
