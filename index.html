@@ -1012,7 +1012,19 @@
       white-space: nowrap;
     }
     .toast.show { opacity: 1; }
-  </style>
+  
+    @media (min-width: 768px) {
+      .app-shell { max-width: 1140px; margin: 0 auto; }
+      .catalog-grid { grid-template-columns: repeat(5, minmax(0,1fr)); }
+      #view-diary .section-pad, #view-friends, #view-diary { max-width: 720px; margin: 0 auto; }
+      .modal-backdrop { align-items: center; justify-content: center; }
+    }
+    @media (min-width: 1024px) {
+      .catalog-grid { grid-template-columns: repeat(6, minmax(0,1fr)); }
+      .bottom-nav { top: 0; bottom: auto; max-width: 1140px; margin: 0 auto; }
+      body { padding-top: 64px; }
+    }
+</style>
 </head>
 <body><div id="app-loading" style="position:fixed;inset:0;background:#0D0D0F;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s;">
 <svg width="120" height="120" viewBox="0 0 120 120" fill="none" aria-label="Carregando">
