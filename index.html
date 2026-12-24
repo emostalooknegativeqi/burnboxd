@@ -105,6 +105,11 @@
     .pack-pixel-grid.is-off { opacity: 0; }
     .fav-remove-btn { display:none; }
     .profile-editing .fav-remove-btn { display:block; }
+    .main-area, .tab-view, .section-pad, .catalog-grid, .pack-tile, .tile-meta, .tile-foot { min-width: 0; }
+    .section-pad { width: 100%; box-sizing: border-box; }
+    .section-head { min-width: 0; }
+    .section-head button { white-space: nowrap; flex-shrink: 0; }
+    .pack-tile { min-width: 0; overflow: hidden; }
     .pack-pixel-img { width:100%; height:100%; object-fit:cover; display:block; image-rendering: pixelated; image-rendering: crisp-edges; }
 
     /* Topbar */
@@ -541,7 +546,7 @@
 
     .catalog-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
     }
 
@@ -616,7 +621,7 @@
     /* ==================== 3. DIÁRIO ==================== */
     .stats-3-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }
     .stat-box {
@@ -915,7 +920,7 @@
 
     .mode-switch-3 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
       background: var(--bg-base);
       padding: 5px;
@@ -1275,8 +1280,7 @@
 
         <button id="nav-diary" type="button" class="nav-item" onclick="switchTab('diary')">
           <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 016.5 17H20"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v5M12 8c-1.2 0-2 .8-2.4 2L8.2 14c-.5 1.5-1.4 2.2-2.7 2.6C4 17 3 18.2 3 19.7c0 1 .8 1.8 1.8 1.8h2.4c1.7 0 2.8-1.2 2.8-3V11c0-1.7.8-3 2-3zM12 8c1.2 0 2 .8 2.4 2l1.4 4c.5 1.5 1.4 2.2 2.7 2.6 1.5.4 2.5 1.6 2.5 3.1 0 1-.8 1.8-1.8 1.8h-2.4c-1.7 0-2.8-1.2-2.8-3V11c0-1.7-.8-3-2-3z"/>
           </svg>
           <span>Diário</span>
         </button>
