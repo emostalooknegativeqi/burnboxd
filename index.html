@@ -3734,7 +3734,7 @@
               <div class="tile-brand">${esc(p.brand)}</div>
               <div class="tile-variant">${esc(p.variant)}</div>
               <div class="tile-foot">
-                <span style="color:${avg !== '—' ? 'var(--vibrant)' : 'var(--text-muted)'};">${avg !== '—' ? '★ ' + avg : '—'}</span>
+                <span style="color:${avg !== '—' ? 'var(--vibrant)' : 'var(--text-muted)'};">${avg !== '—' ? '💨 ' + avg : '—'}</span>
                 <span style="color:#FF7A8A;">+ Log</span>
               </div>
             </div>
@@ -3812,7 +3812,7 @@
                   <stop offset="50%" stop-color="#272730"/>
                 </linearGradient>
               </defs>
-              <path fill="${full ? '#FF1E38' : half ? `url(#st-${i})` : '#272730'}" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              <path fill="${full ? '#FF1E38' : half ? `url(#st-${i})` : '#272730'}" d="M7 18a4 4 0 1 1 .6-7.96A5.5 5.5 0 0 1 18.3 8.6 4.5 4.5 0 0 1 17.5 18H7z"/>
             </svg>
           </div>
         `;
@@ -4357,7 +4357,7 @@
           currentMonth = key;
           html += `<div class="lb-month"><span class="lb-month-name">${months[d.getMonth()]} de ${d.getFullYear()}</span><span class="lb-month-count">${monthCounts[key]} log${monthCounts[key] > 1 ? 's' : ''}</span></div>`;
         }
-        const stars = '★'.repeat(Math.floor(l.rating)) + (l.rating % 1 >= 0.5 ? '½' : '');
+        const stars = '💨'.repeat(Math.floor(l.rating)) + (l.rating % 1 >= 0.5 ? '½' : '');
         const badgeTxt = l.type === 'pack' ? `MAÇO (${l.units} UN.)` : l.type === 'open' ? 'MAÇO ABERTO' : `${l.units} CIGARRO${l.units > 1 ? 'S' : ''}`;
         const time = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
         html += `
@@ -4437,7 +4437,7 @@
         const comments=l.comments||[];
         return '<article style="border-bottom:1px solid #222;padding:14px 2px;"><div style="display:flex;gap:10px;align-items:center;cursor:pointer;" onclick="openUserProfile(\''+uid+'\')"><div class="avatar-circle">'+(u.avatar?'<img src="'+esc(u.avatar)+'" />':ini)+'</div><div><b>'+esc(u.name||'Perfil')+'</b> <span style="color:var(--text-muted);font-size:12px;">'+esc(u.handle||'')+crown(u.handle)+' • '+timeAgo(l.timestamp||l.ts||Date.now())+'</span></div></div>'
         +(l.tweet ? '<div style="margin-top:10px;font-size:15px;">'+(l.origName?'<div style="color:var(--text-muted);font-size:12px;">🔁 repost de '+esc(l.origName)+'</div>':'')+esc(l.text||'')+'</div>'
-          : '<div style="display:flex;gap:12px;margin-top:10px;"><div style="width:56px;flex-shrink:0;">'+(pk?renderPack2D(pk):'')+'</div><div style="min-width:0;"><b>'+esc(pk?pk.brand+' '+pk.variant:l.packId)+'</b> <span style="color:#FF1E38;">'+'★'.repeat(Math.floor(l.rating||0))+'</span>'+(l.favorite?' <span style="color:#FF1E38;">♥</span>':'')+(l.review?'<div style="color:#D4D4DC;font-size:13px;margin-top:4px;">'+esc(l.review)+'</div>':'')+'</div></div>')
+          : '<div style="display:flex;gap:12px;margin-top:10px;"><div style="width:56px;flex-shrink:0;">'+(pk?renderPack2D(pk):'')+'</div><div style="min-width:0;"><b>'+esc(pk?pk.brand+' '+pk.variant:l.packId)+'</b> <span style="color:#FF1E38;">'+'💨'.repeat(Math.floor(l.rating||0))+'</span>'+(l.favorite?' <span style="color:#FF1E38;">♥</span>':'')+(l.review?'<div style="color:#D4D4DC;font-size:13px;margin-top:4px;">'+esc(l.review)+'</div>':'')+'</div></div>')
         +'<div style="margin-top:10px;display:flex;gap:8px;">'
         +(l.tweet ? '<button type="button" class="pill-btn'+((l.likedBy||[]).includes(cloud.uid)?' active':'')+'" onclick="toggleFirePost(\''+l.id+'\')">🔥 '+(l.likedBy||[]).length+'</button>' : '<button type="button" class="pill-btn">🔥</button>')
         +'<button type="button" class="pill-btn" onclick="toggleComments(\''+l.id+'\')">💬 '+comments.length+'</button>'
@@ -4460,7 +4460,7 @@
         const pack = state.packs.find(p => p.id === f.packId) || state.packs[0];
         const initials = f.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
         const pct = Math.min(100, Math.round((f.smoked / (f.total || 20)) * 100));
-        const stars = '★'.repeat(Math.floor(f.rating)) + (f.rating % 1 >= 0.5 ? '½' : '');
+        const stars = '💨'.repeat(Math.floor(f.rating)) + (f.rating % 1 >= 0.5 ? '½' : '');
 
         return `
           <div class="friend-card">
@@ -4538,7 +4538,7 @@
         row('Maços', packs.length) + row('Diário', logs.length) + row('Reviews', reviews.length) +
         row('Quero fumar', (u.watchlist || []).length) + row('Seguindo', following) + row('Seguidores', followers) + '</div>' +
         '<div class="weekly-label" style="margin-top:18px;">Diário</div>' +
-        (logs.length ? logs.slice().sort((a,b)=>(b.timestamp||b.ts||0)-(a.timestamp||a.ts||0)).map(l => { const pk = state.packs.find(x=>x.id===l.packId); return '<div style="padding:10px 0;border-bottom:1px solid #222;"><b>' + esc(pk ? pk.brand + ' ' + pk.variant : l.packId) + '</b> <span style="color:#FF1E38;">' + '★'.repeat(Math.floor(l.rating||0)) + '</span>' + (l.favorite ? ' <span style="color:#FF1E38;">♥</span>' : '') + (l.review ? '<div style="color:#D4D4DC;font-size:12px;">' + esc(l.review) + '</div>' : '') + '</div>'; }).join('') : '<p class="section-sub">Sem logs.</p>');
+        (logs.length ? logs.slice().sort((a,b)=>(b.timestamp||b.ts||0)-(a.timestamp||a.ts||0)).map(l => { const pk = state.packs.find(x=>x.id===l.packId); return '<div style="padding:10px 0;border-bottom:1px solid #222;"><b>' + esc(pk ? pk.brand + ' ' + pk.variant : l.packId) + '</b> <span style="color:#FF1E38;">' + '💨'.repeat(Math.floor(l.rating||0)) + '</span>' + (l.favorite ? ' <span style="color:#FF1E38;">♥</span>' : '') + (l.review ? '<div style="color:#D4D4DC;font-size:12px;">' + esc(l.review) + '</div>' : '') + '</div>'; }).join('') : '<p class="section-sub">Sem logs.</p>');
       setTimeout(applyPixelImages, 0);
     }
     function toggleFollowUser(uid) {
@@ -5126,7 +5126,7 @@
       sec.innerHTML = `<div class="weekly-card" style="margin-top:12px;">
         <div class="weekly-label">Stats</div>
         <p class="section-sub" style="margin-top:6px;line-height:1.7;">
-          ${totalCigs} cigarros logados • nota média ${avg} ★<br/>
+          ${totalCigs} cigarros logados • nota média ${avg} 💨<br/>
           ${days} dia${days === 1 ? '' : 's'} com log${top ? `<br/>Maço mais fumado: <strong style="color:var(--text-main);">${esc(top.brand)} ${esc(top.variant)}</strong> (${byPack[topId]} un.)` : ''}
         </p></div>`;
       sec.style.display = 'block';
@@ -5142,7 +5142,7 @@
         const fav = myLogs.some(l => l.favorite);
         return `<div onclick="openLogModal('${pack.id}')" style="cursor:pointer;">${renderPack2D(pack)}
           <div style="font-size:10px;color:var(--text-muted);margin-top:3px;text-align:center;line-height:1.3;">${esc(pack.brand)} ${esc(pack.variant)}</div>
-          ${best ? `<div style="text-align:center;"><span class="lb-stars" style="font-size:11px;">${'★'.repeat(Math.floor(best))}${best % 1 >= 0.5 ? '½' : ''}</span>${fav ? ' <span class="lb-heart" style="font-size:11px;">♥</span>' : ''}</div>` : ''}
+          ${best ? `<div style="text-align:center;"><span class="lb-stars" style="font-size:11px;">${'💨'.repeat(Math.floor(best))}${best % 1 >= 0.5 ? '½' : ''}</span>${fav ? ' <span class="lb-heart" style="font-size:11px;">♥</span>' : ''}</div>` : ''}
         </div>`;
       }).join('') + '</div>';
     }
@@ -5217,13 +5217,13 @@
           `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
              <span style="font-size:9px;color:var(--text-muted);">${v || ''}</span>
              <div style="width:100%;height:${Math.max(3, Math.round(v / maxH * 48))}px;background:#FF1E38;border-radius:3px 3px 0 0;"></div>
-             <span style="font-size:8.5px;color:var(--text-muted);">${(i + 1) / 2}★</span>
+             <span style="font-size:8.5px;color:var(--text-muted);">${(i + 1) / 2}💨</span>
            </div>`).join('') + '</div>';
         box.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div class="stat-box"><div class="stat-val">${totalCigs}</div><div class="stat-lbl">Cigarros</div></div>
             <div class="stat-box"><div class="stat-val red">${state.logs.filter(l => l.type === 'pack').length}</div><div class="stat-lbl">Maços inteiros</div></div>
             <div class="stat-box"><div class="stat-val">${state.logs.length}</div><div class="stat-lbl">Logs</div></div>
-            <div class="stat-box"><div class="stat-val">${avg} ★</div><div class="stat-lbl">Nota média</div></div>
+            <div class="stat-box"><div class="stat-val">${avg} 💨</div><div class="stat-lbl">Nota média</div></div>
           </div>
           <div class="weekly-label" style="margin:16px 0 4px;">Distribuição de notas</div>${histHtml}
           <div class="weekly-label" style="margin:16px 0 4px;">Cigarros por mês</div>
