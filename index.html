@@ -4557,7 +4557,8 @@
         sub.textContent = `${ids.length} maços diferentes logados`;
         box.innerHTML = packGrid(ids, 'Nenhum maço logado ainda.');
       } else if (kind === 'watchlist') {
-        sub.textContent = 'Sua lista pra fumar depois';
+        const smokedCount = new Set(state.logs.map(l => l.packId)).size;
+        sub.textContent = `Você já fumou ${smokedCount} de ${state.packs.length} maços do catálogo (${Math.round(smokedCount / state.packs.length * 100)}%)`;
         box.innerHTML = packGrid(state.watchlist || [], 'Lista vazia. Abre um maço no catálogo e toca em “＋ Quero fumar”.');
       } else if (kind === 'likes') {
         const ids = [...new Set(state.logs.filter(l => l.favorite).map(l => l.packId))];
@@ -4593,7 +4594,22 @@
           <span style="width:92px;font-size:11px;color:var(--text-muted);text-align:right;">${esc(label)}</span>
           <div style="flex:1;background:rgba(255,255,255,.07);border-radius:4px;height:14px;"><div style="width:${Math.round(val / max * 100)}%;height:100%;background:#00E054;border-radius:4px;"></div></div>
           <span style="font-size:11px;font-weight:700;">${val}</span></div>`;
-        box.innerHTML = `<p class="section-sub" style="line-height:1.7;">${totalCigs} cigarros logados • ${state.logs.length} logs • nota média ${avg} ★</p>
+        const hist = Array(10).fill(0);
+        state.logs.forEach(l => { const i = Math.min(9, Math.max(0, Math.round((l.rating || 0) * 2) - 1)); hist[i]++; });
+        const maxH = Math.max(1, ...hist);
+        const histHtml = `<div style="display:flex;align-items:flex-end;gap:4px;height:72px;margin-top:8px;">` + hist.map((v, i) =>
+          `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+             <span style="font-size:9px;color:var(--text-muted);">${v || ''}</span>
+             <div style="width:100%;height:${Math.max(3, Math.round(v / maxH * 48))}px;background:#00E054;border-radius:3px 3px 0 0;"></div>
+             <span style="font-size:8.5px;color:var(--text-muted);">${(i + 1) / 2}★</span>
+           </div>`).join('') + '</div>';
+        box.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="stat-box"><div class="stat-val">${totalCigs}</div><div class="stat-lbl">Cigarros</div></div>
+            <div class="stat-box"><div class="stat-val red">${state.logs.filter(l => l.type === 'pack').length}</div><div class="stat-lbl">Maços inteiros</div></div>
+            <div class="stat-box"><div class="stat-val">${state.logs.length}</div><div class="stat-lbl">Logs</div></div>
+            <div class="stat-box"><div class="stat-val">${avg} ★</div><div class="stat-lbl">Nota média</div></div>
+          </div>
+          <div class="weekly-label" style="margin:16px 0 4px;">Distribuição de notas</div>${histHtml}
           <div class="weekly-label" style="margin:16px 0 4px;">Cigarros por mês</div>
           ${months.length ? months.map(m => bar(m, byMonth[m], maxM)).join('') : '<p class="section-sub">Sem logs ainda.</p>'}
           <div class="weekly-label" style="margin:16px 0 4px;">Marcas mais fumadas</div>
@@ -4682,6 +4698,7 @@
             <div style="font-size:12.5px;color:#E8E8EE;">${esc(n.text)}</div>
             <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">${relativeTime(n.ts)}</div>
           </div>
+          ${n.type === 'follow' && n.fromUid && !(state.following || []).includes(n.fromUid) ? `<button type="button" class="pill-btn active" style="flex-shrink:0;" onclick="followBack('${n.fromUid}')">Seguir de volta</button>` : ''}
           ${n.read ? '' : '<span style="width:8px;height:8px;border-radius:50%;background:#00E054;flex-shrink:0;margin-top:5px;"></span>'}
         </div>`).join('')
         : '<p class="section-sub" style="padding:16px 14px;">Nenhuma notificação ainda. Quando alguém te seguir, curtir ou comentar, aparece aqui.</p>';
@@ -4691,6 +4708,16 @@
       const panel = document.getElementById('notif-panel');
       panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
       renderNotifications();
+    }
+
+    function followBack(uid) {
+      state.following = state.following || [];
+      if (!state.following.includes(uid)) {
+        state.following.push(uid);
+        notifyUser(uid, 'follow', `${state.profile.name} (${state.profile.handle}) começou a te seguir`);
+      }
+      saveState(); renderNotifications(); renderProfileStats();
+      toast('Seguindo de volta');
     }
 
     function markAllNotifRead() {
