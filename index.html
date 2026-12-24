@@ -4435,22 +4435,47 @@
     }
 
     function openUserProfile(uid) {
-      const u = cloud.users[uid]; if (!u) { toast('Perfil não carregado ainda'); return; }
+      const u = cloud.users[uid];
+      if (!u) { toast('Perfil não carregado ainda'); return; }
       const logs = (u.logs || []).filter(l => !['l1','l2','l3'].includes(l.id));
-      const favs = [...new Set(logs.filter(l => l.favorite).map(l => l.packId))];
+      const favs = [...new Set(logs.filter(l => l.favorite).map(l => l.packId))].slice(0,4);
       const packs = [...new Set(logs.map(l => l.packId))];
       const reviews = logs.filter(l => l.review);
+      const followers = Object.values(cloud.users).filter(x => (x.following || []).includes(uid)).length;
+      const following = (u.following || []).length;
+      const isFollowing = (state.following || []).includes(uid);
+      const initials = (u.name || '?').split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
       switchTab('sub');
       document.getElementById('sub-title').textContent = u.name || 'Perfil';
-      document.getElementById('sub-sub').innerHTML = esc(u.handle || '') + crown(u.handle) + (u.bio ? ' • ' + esc(u.bio) : '');
-      const grid = ids => ids.length ? '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">' + ids.map(id => { const pk = state.packs.find(x => x.id === id); return pk ? '<div onclick="openLogModal(\'' + id + '\')">' + renderPack2D(pk) + '</div>' : ''; }).join('') + '</div>' : '<p class="section-sub">Nada aqui ainda.</p>';
+      document.getElementById('sub-sub').innerHTML = esc(u.handle || '') + crown(u.handle);
+      const row = (label, val) => '<div style="display:flex;justify-content:space-between;padding:13px 2px;border-bottom:1px solid #222;"><span>' + label + '</span><b>' + val + '</b></div>';
+      let favHtml = '';
+      for (let i = 0; i < 4; i++) {
+        const pk = state.packs.find(x => x.id === favs[i]);
+        favHtml += pk ? '<div class="fav-slot" style="border-style:solid;" onclick="openLogModal(\'' + pk.id + '\')">' + renderPack2D(pk) + '</div>'
+                      : '<div class="fav-slot"><span style="color:var(--text-muted);font-size:18px;">+</span></div>';
+      }
       document.getElementById('sub-content').innerHTML =
-        '<div class="weekly-label">Favoritos</div>' + grid(favs) +
-        '<div class="weekly-label" style="margin-top:16px;">Maços fumados (' + packs.length + ')</div>' + grid(packs) +
-        '<div class="weekly-label" style="margin-top:16px;">Diário (' + logs.length + ')</div>' +
-        (logs.length ? logs.slice().sort((a,b)=>(b.timestamp||b.ts||0)-(a.timestamp||a.ts||0)).map(l => { const pk = state.packs.find(x=>x.id===l.packId); return '<div style="padding:10px 0;border-bottom:1px solid #222;"><b>' + esc(pk ? pk.brand + ' ' + pk.variant : l.packId) + '</b> <span style="color:#00E054;">' + '★'.repeat(Math.floor(l.rating||0)) + '</span>' + (l.review ? '<div style="color:#D4D4DC;font-size:12px;">' + esc(l.review) + '</div>' : '') + '</div>'; }).join('') : '<p class="section-sub">Sem logs.</p>') +
-        '<div class="weekly-label" style="margin-top:16px;">Reviews (' + reviews.length + ')</div>' +
-        (reviews.length ? reviews.map(l => '<p style="color:#D4D4DC;font-size:12px;padding:6px 0;">' + esc(l.review) + '</p>').join('') : '<p class="section-sub">Sem reviews.</p>');
+        '<div style="display:flex;gap:14px;align-items:center;margin-bottom:12px;">' +
+          '<div style="width:72px;height:72px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:800;font-size:22px;flex-shrink:0;">' +
+            (u.avatar ? '<img src="' + esc(u.avatar) + '" style="width:100%;height:100%;object-fit:cover;" />' : initials) + '</div>' +
+          '<div style="min-width:0;"><div style="font-size:20px;font-weight:800;">' + esc(u.name || 'Perfil') + crown(u.handle) + '</div>' +
+          '<div style="color:var(--text-muted);font-size:13px;">' + esc(u.handle || '') + '</div>' +
+          (u.bio ? '<div style="font-size:13px;margin-top:4px;">' + esc(u.bio) + '</div>' : '') + '</div></div>' +
+        '<button type="button" class="pill-btn' + (isFollowing ? ' active' : '') + '" onclick="toggleFollowUser(\'' + uid + '\')">' + (isFollowing ? 'Seguindo ✓' : '+ Seguir') + '</button>' +
+        '<div class="weekly-label" style="margin-top:18px;">Favoritos</div><div class="fav-4-grid">' + favHtml + '</div>' +
+        '<div style="margin-top:14px;">' +
+        row('Maços', packs.length) + row('Diário', logs.length) + row('Reviews', reviews.length) +
+        row('Quero fumar', (u.watchlist || []).length) + row('Seguindo', following) + row('Seguidores', followers) + '</div>' +
+        '<div class="weekly-label" style="margin-top:18px;">Diário</div>' +
+        (logs.length ? logs.slice().sort((a,b)=>(b.timestamp||b.ts||0)-(a.timestamp||a.ts||0)).map(l => { const pk = state.packs.find(x=>x.id===l.packId); return '<div style="padding:10px 0;border-bottom:1px solid #222;"><b>' + esc(pk ? pk.brand + ' ' + pk.variant : l.packId) + '</b> <span style="color:#00E054;">' + '★'.repeat(Math.floor(l.rating||0)) + '</span>' + (l.favorite ? ' <span style="color:#FF8000;">♥</span>' : '') + (l.review ? '<div style="color:#D4D4DC;font-size:12px;">' + esc(l.review) + '</div>' : '') + '</div>'; }).join('') : '<p class="section-sub">Sem logs.</p>');
+      setTimeout(applyPixelImages, 0);
+    }
+    function toggleFollowUser(uid) {
+      state.following = state.following || [];
+      const i = state.following.indexOf(uid);
+      if (i >= 0) state.following.splice(i, 1); else state.following.push(uid);
+      saveState(); openUserProfile(uid);
     }
     function toggleFriendLike(id) {
       const f = state.friends.find(x => x.id === id);
