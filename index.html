@@ -1009,7 +1009,6 @@
 <body>
 
   <!-- Filtro Global Levemente Pixelado -->
-  <div id="pixel-overlay" class="pixel-overlay" aria-hidden="true"></div>
 
   <div id="login-gate" style="display:block;position:fixed;inset:0;z-index:200;background:#0D0D0F;overflow:auto;">
     <div style="max-width:400px;margin:0 auto;padding:48px 22px 32px;">
@@ -3336,7 +3335,7 @@
             <div style="height:3px;background:#000;"></div>
           </div>
           <span style="font-size:7px;font-weight:700;opacity:0.85;writing-mode:vertical-rl;">${pack.capacity || 20} CIGS</span>
-          <div class="cellophane-gloss"></div>
+          <div class="cellophane-gloss"></div><div class="pack-pixel-grid ${state.pixelFilter ? '' : 'is-off'}"></div>
         </div>
       `;
 
@@ -3344,7 +3343,7 @@
         <div style="width:100%;height:100%;background:${sideBg};color:${txtColor};display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 4px;">
           <span style="font-size:8px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg);">${esc(pack.brand)} ${esc(pack.variant)}</span>
           <span style="font-size:7px;font-weight:700;opacity:0.75;writing-mode:vertical-rl;transform:rotate(180deg);">BURNBOXD</span>
-          <div class="cellophane-gloss"></div>
+          <div class="cellophane-gloss"></div><div class="pack-pixel-grid ${state.pixelFilter ? '' : 'is-off'}"></div>
         </div>
       `;
 
@@ -3475,11 +3474,9 @@
     }
 
     function syncTopToggles() {
-      const pOverlay = document.getElementById('pixel-overlay');
       const btnPixel = document.getElementById('btn-pixel');
       const btnAnvisa = document.getElementById('btn-anvisa');
 
-      pOverlay.classList.toggle('is-off', !state.pixelFilter);
       btnPixel.textContent = state.pixelFilter ? 'PIXEL: ON' : 'PIXEL: OFF';
       btnPixel.classList.toggle('active', state.pixelFilter);
 
