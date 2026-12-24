@@ -1113,7 +1113,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">Catálogo Oficial</h2>
-            <p class="section-sub">85 maços no catálogo • Toque para loggar ou criar Story</p>
+            <p class="section-sub">86 maços no catálogo • Toque para loggar ou criar Story</p>
           </div>
           <button type="button" class="btn-primary-red" style="padding: 9px 12px; font-size: 12px;" onclick="openNewPackModal()">+ Maço</button>
         </div>
@@ -4388,11 +4388,13 @@
       let h = document.getElementById('profile-handle-input').value.trim() || '@burnboxd';
       if (!h.startsWith('@')) h = '@' + h;
       h = '@' + h.slice(1).replace(/[^a-zA-Z0-9_]/g, '');
-      const previousHandle = state.profile.handle;
+      const previousHandle = window.__lastValidHandle || state.profile.handle;
       state.profile.handle = h;
       if (h.toLowerCase() !== (previousHandle || '').toLowerCase()) {
         claimHandle(h).then(ok => {
-          if (!ok) {
+          if (ok) { window.__lastValidHandle = h; return; }
+          {
+            clearTimeout(profileSaveTimer);
             state.profile.handle = previousHandle;
             const inp = document.getElementById('profile-handle-input');
             if (inp) inp.value = previousHandle;
@@ -4611,6 +4613,7 @@
           renderAll();
         }
         cloud.ready = true;
+        window.__lastValidHandle = state.profile.handle;
         claimHandle(state.profile.handle);
         pushCloud();
       }).catch(() => { cloud.ready = true; setCloudStatus('Falha ao carregar nuvem', false); });
