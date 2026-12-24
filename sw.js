@@ -1,4 +1,4 @@
-const CACHE = 'burnboxd-v7';
+const CACHE = 'burnboxd-v8';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -18,7 +18,7 @@ self.addEventListener('fetch', (event) => {
   // Só o app shell é cacheado; Firebase e APIs sempre vão pra rede.
   if (url.origin !== self.location.origin || event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-store' })
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(event.request, copy));
