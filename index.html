@@ -4438,7 +4438,13 @@
 
     function signOutAccount() {
       if (!cloud.auth) return;
-      if (!confirm('Sair da conta? Seus dados continuam salvos nela, mas este aparelho volta ao modo sem conta.')) return;
+      const btn = document.getElementById('auth-signout-btn');
+      if (btn && btn.dataset.confirming !== '1') {
+        btn.dataset.confirming = '1';
+        btn.textContent = 'Tem certeza? Toca de novo pra sair';
+        setTimeout(() => { btn.dataset.confirming = ''; btn.textContent = 'Sair da conta'; }, 4000);
+        return;
+      }
       cloud.auth.signOut().then(() => {
         try { localStorage.removeItem(STORE_KEY); } catch (e) {}
         location.reload();
