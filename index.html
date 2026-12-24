@@ -4379,6 +4379,20 @@
     // =========================================================================
     const OWNER_HANDLE = '@emostalook';
     function crown(handle) { return (handle || '').toLowerCase() === OWNER_HANDLE ? ' <span title="Dono do BurnBoxd"><svg width="16" height="16" viewBox="0 0 24 24" fill="#F5C518" stroke="#B8860B" stroke-width="1" style="vertical-align:-2px;display:inline-block;"><path d="M3 18h18M4 18L2.5 8l5.5 4L12 5l4 7 5.5-4L20 18H4z"/></svg></span>' : ''; }
+    let feedPosts = [];
+    function listenFeedPosts(){ if(!cloud.db) return; cloud.db.collection('posts').orderBy('ts','desc').limit(80).onSnapshot(snap=>{ feedPosts=snap.docs.map(d=>({id:d.id,...d.data()})); renderFeed(); },()=>{}); }
+    function openTweetModal(){ document.getElementById('modal-tweet').style.display='flex'; document.getElementById('tweet-text').focus(); }
+    function closeTweetModal(){ document.getElementById('modal-tweet').style.display='none'; }
+    function postTweet(){ const t=document.getElementById('tweet-text').value.trim().slice(0,120); if(!t||!cloud.db||!cloud.uid) return;
+      cloud.db.collection('posts').add({type:'tweet',uid:cloud.uid,name:state.profile.name,handle:state.profile.handle,avatar:state.profile.avatar||'',text:t,ts:Date.now(),likedBy:[],repostedBy:[],comments:[]}).then(()=>{document.getElementById('tweet-text').value='';document.getElementById('tweet-count').textContent='0/120';closeTweetModal();toast('Postado!');}); }
+    function toggleFirePost(id){ if(!cloud.db||!cloud.uid) return; const post=feedPosts.find(x=>x.id===id); if(!post) return;
+      const liked=(post.likedBy||[]).includes(cloud.uid);
+      cloud.db.collection('posts').doc(id).update({likedBy: liked ? firebase.firestore.FieldValue.arrayRemove(cloud.uid) : firebase.firestore.FieldValue.arrayUnion(cloud.uid)}); }
+    function repostPost(id){ const post=feedPosts.find(x=>x.id===id); if(!post||!cloud.db||!cloud.uid) return;
+      cloud.db.collection('posts').doc(id).update({repostedBy: firebase.firestore.FieldValue.arrayUnion(cloud.uid)});
+      cloud.db.collection('posts').add({type:'repost',uid:cloud.uid,name:state.profile.name,handle:state.profile.handle,avatar:state.profile.avatar||'',text:post.text||'',origName:post.name,origHandle:post.handle,ts:Date.now(),likedBy:[],repostedBy:[],comments:[]}).then(()=>toast('Repostado!')); }
+    function commentPost(id){ const input=document.getElementById('comment-input-'+id); const t=(input.value||'').trim().slice(0,280); if(!t||!cloud.db) return;
+      cloud.db.collection('posts').doc(id).update({comments: firebase.firestore.FieldValue.arrayUnion({uid:cloud.uid,name:state.profile.name,handle:state.profile.handle,text:t,ts:Date.now()})}).then(()=>{input.value='';}); }
     function searchUsers(q) {
       const box = document.getElementById('user-search-results'); if (!box) return;
       q = (q || '').trim().toLowerCase().replace(/^@/, '');
@@ -4395,17 +4409,23 @@
       const box=document.getElementById('friends-feed'); if(!box) return;
       const posts=[];
       Object.entries(cloud.users||{}).forEach(([uid,u])=>{ (u.logs||[]).filter(l=>!['l1','l2','l3'].includes(l.id)).forEach(l=>posts.push({uid,u,l})); });
+      feedPosts.forEach(fp=>posts.push({uid:fp.uid,u:{name:fp.name,handle:fp.handle,avatar:fp.avatar},l:{id:fp.id,tweet:true,text:fp.text,origName:fp.origName,comments:fp.comments||[],likedBy:fp.likedBy||[],repostedBy:fp.repostedBy||[],timestamp:fp.ts}}));
       posts.sort((a,b)=>(b.l.timestamp||b.l.ts||0)-(a.l.timestamp||a.l.ts||0));
       box.innerHTML = posts.slice(0,50).map(({uid,u,l})=>{
         const pk=state.packs.find(x=>x.id===l.packId);
         const ini=(u.name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
         const comments=l.comments||[];
         return '<article style="border-bottom:1px solid #222;padding:14px 2px;"><div style="display:flex;gap:10px;align-items:center;cursor:pointer;" onclick="openUserProfile(\''+uid+'\')"><div class="avatar-circle">'+(u.avatar?'<img src="'+esc(u.avatar)+'" />':ini)+'</div><div><b>'+esc(u.name||'Perfil')+'</b> <span style="color:var(--text-muted);font-size:12px;">'+esc(u.handle||'')+crown(u.handle)+' • '+timeAgo(l.timestamp||l.ts||Date.now())+'</span></div></div>'
-        +'<div style="display:flex;gap:12px;margin-top:10px;"><div style="width:56px;flex-shrink:0;">'+(pk?renderPack2D(pk):'')+'</div><div style="min-width:0;"><b>'+esc(pk?pk.brand+' '+pk.variant:l.packId)+'</b> <span style="color:#00E054;">'+'★'.repeat(Math.floor(l.rating||0))+'</span>'+(l.favorite?' <span style="color:#FF8000;">♥</span>':'')+(l.review?'<div style="color:#D4D4DC;font-size:13px;margin-top:4px;">'+esc(l.review)+'</div>':'')+'</div></div>'
-        +'<div style="margin-top:10px;"><button type="button" class="pill-btn" onclick="toggleComments(\''+l.id+'\')">💬 '+comments.length+'</button></div>'
+        +(l.tweet ? '<div style="margin-top:10px;font-size:15px;">'+(l.origName?'<div style="color:var(--text-muted);font-size:12px;">🔁 repost de '+esc(l.origName)+'</div>':'')+esc(l.text||'')+'</div>'
+          : '<div style="display:flex;gap:12px;margin-top:10px;"><div style="width:56px;flex-shrink:0;">'+(pk?renderPack2D(pk):'')+'</div><div style="min-width:0;"><b>'+esc(pk?pk.brand+' '+pk.variant:l.packId)+'</b> <span style="color:#00E054;">'+'★'.repeat(Math.floor(l.rating||0))+'</span>'+(l.favorite?' <span style="color:#FF8000;">♥</span>':'')+(l.review?'<div style="color:#D4D4DC;font-size:13px;margin-top:4px;">'+esc(l.review)+'</div>':'')+'</div></div>')
+        +'<div style="margin-top:10px;display:flex;gap:8px;">'
+        +(l.tweet ? '<button type="button" class="pill-btn'+((l.likedBy||[]).includes(cloud.uid)?' active':'')+'" onclick="toggleFirePost(\''+l.id+'\')">🔥 '+(l.likedBy||[]).length+'</button>' : '<button type="button" class="pill-btn">🔥</button>')
+        +'<button type="button" class="pill-btn" onclick="toggleComments(\''+l.id+'\')">💬 '+comments.length+'</button>'
+        +(l.tweet ? '<button type="button" class="pill-btn" onclick="repostPost(\''+l.id+'\')">🔁 '+(l.repostedBy||[]).length+'</button>' : '')
+        +'</div>'
         +'<div id="comments-'+l.id+'" style="display:'+(window.__openComments&&window.__openComments[l.id]?'block':'none')+';margin-top:10px;">'
         + comments.map(c=>'<div style="padding:6px 0;border-top:1px solid #1c1c1c;font-size:13px;"><b>'+esc(c.name||'')+'</b> <span style="color:var(--text-muted);">'+esc(c.handle||'')+'</span><div>'+esc(c.text||'')+'</div></div>').join('')
-        +'<div style="display:flex;gap:8px;margin-top:8px;"><input id="comment-input-'+l.id+'" class="text-input" maxlength="280" placeholder="Comentar..." /><button type="button" class="pill-btn" onclick="postComment(\''+l.id+'\',\''+uid+'\')">Enviar</button></div></div></article>';
+        +'<div style="display:flex;gap:8px;margin-top:8px;"><input id="comment-input-'+l.id+'" class="text-input" maxlength="280" placeholder="Comentar..." /><button type="button" class="pill-btn" onclick="'+(l.tweet?'commentPost':'postComment')+'(\''+l.id+'\',\''+uid+'\')">Enviar</button></div></div></article>';
       }).join('') || '<p class="section-sub">Sem posts ainda.</p>';
       setTimeout(applyPixelImages,0);
     }
@@ -4700,7 +4720,7 @@
             cloud.ready = false;
             loadCloudDoc(true);
             listenCloudUsers();
-            listenNotifications();
+            listenNotifications(); listenFeedPosts();
           }
         } else {
           // Sem conta (ou sessão anônima antiga): vai pra tela de login.
@@ -5010,7 +5030,7 @@
         const n = document.getElementById('nav-' + t);
         if (n) n.classList.toggle('active', t === tab || (tab === 'sub' && t === 'profile'));
       });
-      const f=document.getElementById('app-social-footer'); if(f) f.style.display = tab==='home' ? 'none' : 'block';
+      const f=document.getElementById('app-social-footer'); if(f) f.style.display = tab==='home' ? 'none' : 'block'; const fab=document.getElementById('fab-tweet-btn'); if(fab) fab.style.display = tab==='friends' ? 'block' : 'none';
       window.scrollTo(0, 0);
     }
 
@@ -5349,5 +5369,7 @@
       }
     });
   </script>
+<button id="fab-tweet-btn" type="button" aria-label="Postar" onclick="openTweetModal()" style="display:none;position:fixed;right:16px;bottom:86px;width:56px;height:56px;border-radius:50%;border:none;background:#FF1E38;color:#fff;font-size:30px;line-height:1;cursor:pointer;z-index:900;box-shadow:0 6px 18px rgba(0,0,0,.5);">+</button>
+<div id="modal-tweet" class="modal-backdrop" style="display:none;" onclick="if(event.target===this) closeTweetModal()"><div class="modal-sheet" style="padding:18px;"><h3 class="section-title">Novo post</h3><textarea id="tweet-text" rows="3" maxlength="120" class="text-input" placeholder="O que você tá fumando?" oninput="document.getElementById('tweet-count').textContent=this.value.length+'/120'"></textarea><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;"><span id="tweet-count" class="section-sub">0/120</span><button type="button" class="btn-primary-red" style="padding:10px 18px;" onclick="postTweet()">Postar</button></div></div></div>
 </body>
 </html>
