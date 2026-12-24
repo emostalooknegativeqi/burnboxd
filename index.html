@@ -1,0 +1,3240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0D0F" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BurnBoxd</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <style>
+    :root {
+      --bg-base: #0D0D0F;
+      --bg-surface: #141418;
+      --bg-elevated: #1C1C22;
+      --border-subtle: #272730;
+      --crimson-dark: #6E0515;
+      --crimson: #8B0016;
+      --crimson-mid: #A30B21;
+      --vibrant: #FF1E38;
+      --vibrant-bright: #FF2A42;
+      --vibrant-glow: rgba(255, 30, 56, 0.36);
+      --text-main: #F4F4F6;
+      --text-muted: #8E8E98;
+      --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: var(--font-sans);
+    }
+
+    html, body {
+      background-color: #070709;
+      color: var(--text-main);
+      min-height: 100%;
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Shell Mobile Android (Max 480px) */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-base);
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Filtro Retrô Levemente Pixelado / Dither */
+    .pixel-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 85;
+      background-image:
+        radial-gradient(rgba(255, 30, 56, 0.045) 1px, transparent 0),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.14) 0px,
+          rgba(0, 0, 0, 0.14) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.08) 0px,
+          rgba(0, 0, 0, 0.08) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      background-size: 3px 3px, 100% 3px, 3px 100%;
+      transition: opacity 0.2s ease;
+    }
+    .pixel-overlay.is-off { opacity: 0; }
+
+    .pack-pixel-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      background-image:
+        linear-gradient(90deg, rgba(13, 13, 15, 0.2) 1px, transparent 1px),
+        linear-gradient(rgba(13, 13, 15, 0.2) 1px, transparent 1px);
+      background-size: 3px 3px;
+      transition: opacity 0.2s ease;
+    }
+    .pack-pixel-grid.is-off { opacity: 0; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(13, 13, 15, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 11px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--vibrant);
+      box-shadow: 0 0 10px var(--vibrant);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+    .brand-title span {
+      color: var(--vibrant);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 6px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn.active {
+      background: rgba(255, 30, 56, 0.14);
+      border-color: var(--vibrant);
+      color: var(--vibrant);
+    }
+    .pill-btn:active { transform: scale(0.96); }
+
+    .mini-avatar-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--vibrant);
+      overflow: hidden;
+      background: var(--bg-elevated);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mini-avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Main Content */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+    }
+
+    .tab-view {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+    }
+    .tab-view.active { display: flex; }
+
+    /* ==================== 1. TELA INICIAL: MAÇO 3D INCLINADO + STATUS SEMANA ==================== */
+    .home-screen {
+      justify-content: space-between;
+      padding: 14px 16px 14px;
+      gap: 10px;
+    }
+
+    .home-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .active-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--vibrant);
+    }
+
+    .active-pack-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .change-pack-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* Palco 3D Central com Inclinação Diagonal */
+    .stage-3d {
+      position: relative;
+      flex: 1;
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1150px;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .crimson-aura {
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 30, 56, 0.28) 0%, rgba(139, 0, 22, 0.14) 50%, transparent 74%);
+      filter: blur(20px);
+      pointer-events: none;
+    }
+
+    .pack-tilt-rig {
+      transform-style: preserve-3d;
+      transform: rotateX(-16deg) rotateZ(-12deg);
+      will-change: transform;
+    }
+
+    @keyframes spinPack360 {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(360deg); }
+    }
+
+    .pack-box-3d {
+      position: relative;
+      width: 162px;
+      height: 244px;
+      transform-style: preserve-3d;
+      animation: spinPack360 9s linear infinite;
+      cursor: grab;
+      will-change: transform;
+    }
+    .pack-box-3d.is-dragging {
+      animation: none;
+      cursor: grabbing;
+    }
+
+    .pack-face {
+      position: absolute;
+      overflow: hidden;
+      backface-visibility: visible;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .face-front { width: 162px; height: 244px; transform: rotateY(0deg) translateZ(27px); border-radius: 4px; }
+    .face-back { width: 162px; height: 244px; transform: rotateY(180deg) translateZ(27px); border-radius: 4px; }
+    .face-right { width: 54px; height: 244px; left: 54px; transform: rotateY(90deg) translateZ(81px); border-radius: 2px; }
+    .face-left { width: 54px; height: 244px; left: 54px; transform: rotateY(-90deg) translateZ(81px); border-radius: 2px; }
+    .face-top { width: 162px; height: 54px; top: 95px; transform: rotateX(90deg) translateZ(122px); border-radius: 2px; }
+    .face-bottom { width: 162px; height: 54px; top: 95px; transform: rotateX(-90deg) translateZ(122px); border-radius: 2px; }
+
+    .cellophane-gloss {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.05) 26%,
+        rgba(255, 255, 255, 0) 50%,
+        rgba(255, 30, 56, 0.06) 76%,
+        rgba(0, 0, 0, 0.24) 100%
+      );
+    }
+
+    .floor-shadow {
+      position: absolute;
+      bottom: 6px;
+      width: 144px;
+      height: 15px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.88);
+      filter: blur(8px);
+      transform: rotate(-8deg);
+      pointer-events: none;
+    }
+
+    /* Card Status da Semana */
+    .weekly-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .weekly-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .weekly-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .weekly-number-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .weekly-big-num {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-main);
+    }
+
+    .weekly-unit {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vibrant);
+    }
+
+    .open-pack-box { text-align: right; }
+    .open-pack-ratio {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .week-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 52px;
+    }
+
+    .week-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .week-col-val {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-main);
+      height: 11px;
+    }
+    .week-col-track {
+      width: 100%;
+      height: 25px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .week-col-fill {
+      width: 100%;
+      background: linear-gradient(180deg, var(--vibrant) 0%, var(--crimson) 100%);
+      border-radius: 3px;
+      transition: height 0.25s ease;
+    }
+    .week-col-day {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .week-col-day.today { color: var(--vibrant); }
+
+    .home-cta-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-primary-red {
+      background: linear-gradient(135deg, var(--crimson) 0%, var(--vibrant) 100%);
+      border: none;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 13px 14px;
+      border-radius: 13px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px var(--vibrant-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary-red:active { transform: scale(0.97); }
+
+    .btn-secondary-dark {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 13px 10px;
+      border-radius: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-secondary-dark:active { transform: scale(0.97); }
+
+    /* ==================== 2. CATÁLOGO OFICIAL ==================== */
+    .section-pad {
+      padding: 16px;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .text-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 13px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--vibrant); }
+
+    .chips-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: linear-gradient(135deg, var(--crimson), var(--vibrant));
+      border-color: var(--vibrant);
+      color: #FFFFFF;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .pack-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.15s ease;
+    }
+    .pack-tile:active { transform: scale(0.96); }
+    .pack-tile.is-current {
+      border-color: var(--vibrant);
+      box-shadow: 0 0 14px rgba(255, 30, 56, 0.24);
+    }
+
+    .pack-2d-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #18181F;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .pack-count-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      z-index: 25;
+      background: var(--vibrant);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .tile-meta { margin-top: 7px; }
+    .tile-brand {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tile-variant {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .tile-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    /* ==================== 3. DIÁRIO ==================== */
+    .stats-3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .stat-val { font-size: 20px; font-weight: 700; color: var(--text-main); }
+    .stat-val.red { color: var(--vibrant); }
+    .stat-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-top: 2px; }
+
+    .diary-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .diary-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      gap: 12px;
+    }
+    .diary-thumb { width: 56px; flex-shrink: 0; cursor: pointer; }
+    .diary-body { flex: 1; min-width: 0; }
+    .diary-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .diary-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+    .diary-sub { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-size: 11px; color: var(--text-muted); }
+
+    .diary-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(139, 0, 22, 0.32);
+      border: 1px solid rgba(255, 30, 56, 0.38);
+      color: #FFD1D7;
+    }
+
+    .story-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 30, 56, 0.14);
+      border: 1px solid rgba(255, 30, 56, 0.45);
+      color: var(--vibrant);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .story-mini-btn:active { transform: scale(0.95); }
+
+    .diary-review { font-size: 12px; color: #D4D4DC; margin-top: 6px; line-height: 1.4; }
+
+    /* ==================== 4. FRIENDS (COMUNIDADE) ==================== */
+    .friend-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .friend-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .friend-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--crimson-mid);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--vibrant);
+      box-shadow: 0 0 8px var(--vibrant);
+      display: inline-block;
+    }
+
+    .friend-pack-box {
+      display: flex;
+      gap: 11px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 9px;
+      align-items: center;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--crimson), var(--vibrant));
+      border-radius: 999px;
+    }
+
+    /* ==================== 5. PERFIL & NUVEM ==================== */
+    .profile-hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .profile-avatar-lg {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid var(--vibrant);
+      background: var(--bg-elevated);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 700;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .profile-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+
+    .avatar-cam-tag {
+      position: absolute;
+      bottom: 0;
+      inset-x: 0;
+      background: rgba(139, 0, 22, 0.88);
+      font-size: 9px;
+      font-weight: 700;
+      text-align: center;
+      padding: 2px 0;
+      color: #FFF;
+    }
+
+    .fav-4-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .fav-slot {
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 8px;
+      aspect-ratio: 2 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation Bar Android (5 abas) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      z-index: 40;
+      background: rgba(16, 16, 20, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: 60px;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--vibrant); }
+
+    /* ==================== MODAIS BOTTOM SHEET ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      border-radius: 24px 24px 0 0;
+      padding: 16px 18px 24px;
+      max-height: 94dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      animation: sheetUp 0.22s ease-out;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-subtle);
+      margin: 0 auto;
+    }
+
+    .modal-pack-header {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .modal-pack-preview { width: 88px; flex-shrink: 0; }
+
+    .mode-switch-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-base);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mode-opt {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 9px 4px;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .mode-opt.active {
+      background: linear-gradient(135deg, var(--crimson), var(--vibrant));
+      color: #FFFFFF;
+    }
+
+    .star-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .stars-picker { display: flex; gap: 4px; }
+    .star-btn {
+      position: relative;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .star-half-hit {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      background: none;
+      border: none;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .star-half-hit.left { left: 0; }
+    .star-half-hit.right { right: 0; }
+
+    /* Story Preview 9:16 Container */
+    .story-preview-frame {
+      width: 100%;
+      max-width: 245px;
+      aspect-ratio: 9 / 16;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+      background: #0D0D0F;
+    }
+    .story-preview-frame canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: var(--crimson);
+      border: 1px solid var(--vibrant);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Filtro Global Levemente Pixelado -->
+  <div id="pixel-overlay" class="pixel-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+
+    <!-- Top App Bar -->
+    <header class="topbar">
+      <div class="brand-mark">
+        <span class="brand-dot"></span>
+        <span class="brand-title">Burn<span>Boxd</span></span>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-anvisa" type="button" class="pill-btn active" onclick="toggleAnvisa()">ANVISA BR</button>
+        <button id="btn-pixel" type="button" class="pill-btn active" onclick="togglePixel()">PIXEL: ON</button>
+        <button id="top-avatar-btn" type="button" class="mini-avatar-btn" onclick="switchTab('profile')" title="Perfil"></button>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="main-area">
+
+      <!-- ==================== 1. INÍCIO: MAÇO 3D INCLINADO + STATUS SEMANA ==================== -->
+      <section id="view-home" class="tab-view home-screen active">
+        <div class="home-top-meta">
+          <div>
+            <div class="active-badge">● FUMANDO AGORA</div>
+            <div id="home-pack-title" class="active-pack-title">Camel Blue</div>
+          </div>
+          <button type="button" class="change-pack-btn" onclick="switchTab('catalog')">Trocar maço</button>
+        </div>
+
+        <!-- Palco 3D Central -->
+        <div class="stage-3d" id="stage-3d">
+          <div class="crimson-aura"></div>
+          <div id="pack-tilt-rig" class="pack-tilt-rig">
+            <div id="pack-box-3d" class="pack-box-3d">
+              <div id="face-front" class="pack-face face-front"></div>
+              <div id="face-back" class="pack-face face-back"></div>
+              <div id="face-right" class="pack-face face-right"></div>
+              <div id="face-left" class="pack-face face-left"></div>
+              <div id="face-top" class="pack-face face-top"></div>
+              <div id="face-bottom" class="pack-face face-bottom"></div>
+            </div>
+          </div>
+          <div class="floor-shadow"></div>
+        </div>
+        <p style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:-4px;">Arraste para girar o maço ou toque para avaliar / gerar Story</p>
+
+        <!-- Status Semanal + Botão +1 -->
+        <div class="weekly-card">
+          <div class="weekly-header">
+            <div>
+              <div class="weekly-label">Cigarros na semana</div>
+              <div class="weekly-number-row">
+                <span id="weekly-total" class="weekly-big-num">0</span>
+                <span class="weekly-unit">fumados</span>
+              </div>
+            </div>
+            <div class="open-pack-box">
+              <div class="weekly-label">Maço atual</div>
+              <div id="open-pack-progress" class="open-pack-ratio">14 / 20 restantes</div>
+            </div>
+          </div>
+
+          <div id="week-bars" class="week-bars"></div>
+
+          <div class="home-cta-row">
+            <button type="button" class="btn-primary-red" onclick="quickSmokeOne()">+1 Cigarro</button>
+            <button type="button" class="btn-secondary-dark" onclick="openLogModal(getActivePack().id)">Avaliar / Story</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. CATÁLOGO OFICIAL ==================== -->
+      <section id="view-catalog" class="tab-view section-pad">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Catálogo Oficial</h2>
+            <p class="section-sub">12 marcas oficiais • Toque para loggar ou criar Story</p>
+          </div>
+          <button type="button" class="btn-primary-red" style="padding: 9px 12px; font-size: 12px;" onclick="openNewPackModal()">+ Maço</button>
+        </div>
+
+        <input id="catalog-search" type="text" class="text-input" placeholder="Buscar marca ou versão..." oninput="onSearchCatalog(this.value)" />
+        <div id="category-chips" class="chips-row"></div>
+        <div id="catalog-grid" class="catalog-grid"></div>
+      </section>
+
+      <!-- ==================== 3. DIÁRIO ==================== -->
+      <section id="view-diary" class="tab-view section-pad">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Diário de Logs</h2>
+            <p class="section-sub">Gere cards 9:16 para postar no Instagram Stories</p>
+          </div>
+          <span id="diary-badge" class="pill-btn active">0 logs</span>
+        </div>
+
+        <div class="stats-3-grid">
+          <div class="stat-box">
+            <div id="stat-total-cigs" class="stat-val">0</div>
+            <div class="stat-lbl">Cigarros</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-total-packs" class="stat-val red">0</div>
+            <div class="stat-lbl">Maços Fim</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-avg-rating" class="stat-val">0.0</div>
+            <div class="stat-lbl">Nota Média</div>
+          </div>
+        </div>
+
+        <div id="diary-list" class="diary-list"></div>
+      </section>
+
+      <!-- ==================== 4. FRIENDS (COMUNIDADE) ==================== -->
+      <section id="view-friends" class="tab-view section-pad">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Friends</h2>
+            <p class="section-sub">O que seus amigos estão fumando agora</p>
+          </div>
+          <span id="friends-live-count" class="pill-btn active">3 ativos</span>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <input id="add-friend-input" type="text" class="text-input" placeholder="Adicionar amigo por @arroba..." />
+          <button type="button" class="btn-primary-red" style="padding:0 16px;white-space:nowrap;" onclick="addFriendByHandle()">Seguir</button>
+        </div>
+
+        <div id="friends-list" class="diary-list"></div>
+      </section>
+
+      <!-- ==================== 5. PERFIL & NUVEM FIREBASE ==================== -->
+      <section id="view-profile" class="tab-view section-pad">
+        <div class="profile-hero">
+          <label class="profile-avatar-lg" id="profile-avatar-box">
+            <span id="profile-avatar-initials">BB</span>
+            <span class="avatar-cam-tag">FOTO</span>
+            <input type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)" />
+          </label>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;">
+            <input id="profile-name-input" type="text" class="text-input" style="padding:7px 10px;font-weight:700;" value="Seu Nome" onchange="saveProfileMeta()" />
+            <input id="profile-handle-input" type="text" class="text-input" style="padding:6px 10px;font-size:12px;color:var(--vibrant);" value="@burnboxd" onchange="saveProfileMeta()" />
+          </div>
+        </div>
+
+        <div>
+          <div class="weekly-label" style="margin-bottom: 8px;">4 Favoritos</div>
+          <div id="favorites-4-grid" class="fav-4-grid"></div>
+        </div>
+
+        <!-- Painel Nuvem Firebase -->
+        <div class="weekly-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="weekly-label">Nuvem BurnBoxd</div>
+            <span id="cloud-status-pill" class="pill-btn">Conectando…</span>
+          </div>
+          <p class="section-sub" id="cloud-status-text">Sincronização automática: perfil, logs e maço atual ficam salvos na nuvem e seus amigos veem na aba Friends. Defina seu nome e @arroba acima para eles te encontrarem.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+            <input id="auth-email" type="email" class="text-input" placeholder="E-mail (opcional)" autocomplete="email" style="padding:8px 10px;font-size:12px;" />
+            <input id="auth-pass" type="password" class="text-input" placeholder="Senha" autocomplete="current-password" style="padding:8px 10px;font-size:12px;" />
+          </div>
+          <p class="section-sub" style="margin-top:6px;">Crie uma conta para não perder seus dados ao trocar de celular ou limpar o navegador. Sem conta, funciona do mesmo jeito neste aparelho.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+            <button type="button" class="btn-primary-red" style="padding:10px;font-size:12px;" onclick="authEmailPassword()">Criar conta / Entrar</button>
+            <button type="button" class="btn-secondary-dark" style="padding:10px;font-size:12px;" onclick="syncNow()">Sincronizar agora</button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <button type="button" class="btn-secondary-dark" onclick="exportDataJSON()">Exportar JSON</button>
+          <button type="button" class="btn-secondary-dark" style="color: var(--vibrant);" onclick="resetDemoData()">Restaurar Padrão</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Barra de Navegação Inferior Android (5 Abas) -->
+    <nav class="bottom-nav">
+      <div class="nav-grid">
+        <button id="nav-home" type="button" class="nav-item active" onclick="switchTab('home')">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+          <span>Início</span>
+        </button>
+
+        <button id="nav-catalog" type="button" class="nav-item" onclick="switchTab('catalog')">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Catálogo</span>
+        </button>
+
+        <button id="nav-diary" type="button" class="nav-item" onclick="switchTab('diary')">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 016.5 17H20"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+          </svg>
+          <span>Diário</span>
+        </button>
+
+        <button id="nav-friends" type="button" class="nav-item" onclick="switchTab('friends')">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M23 21v-2a4 4 0 00-3-3.87"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 3.13a4 4 0 010 7.75"/>
+          </svg>
+          <span>Friends</span>
+        </button>
+
+        <button id="nav-profile" type="button" class="nav-item" onclick="switchTab('profile')">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Perfil</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- ==================== MODAL: LOGGAR / AVALIAR MAÇO ==================== -->
+  <div id="modal-log" class="modal-backdrop" onclick="if(event.target===this) closeLogModal()">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+
+      <div class="modal-pack-header">
+        <div id="modal-pack-art" class="modal-pack-preview"></div>
+        <div style="flex: 1; min-width: 0;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <div id="modal-pack-brand" class="active-badge">MARCA</div>
+              <h3 id="modal-pack-name" class="section-title" style="margin-top: 2px;">Variante</h3>
+            </div>
+            <button type="button" class="pill-btn" onclick="closeLogModal()">✕</button>
+          </div>
+          <p id="modal-pack-specs" class="section-sub" style="margin-top: 4px;"></p>
+          <div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap;">
+            <button id="btn-modal-fav" type="button" class="pill-btn" onclick="toggleModalFav()">♡ Favorito</button>
+            <label class="pill-btn" style="cursor: pointer;">
+              Foto Real
+              <input type="file" accept="image/*" style="display:none;" onchange="uploadRealPhotoForSelected(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="weekly-label" style="margin-bottom: 6px;">Ação</div>
+        <div class="mode-switch-3">
+          <button id="mode-open" type="button" class="mode-opt active" onclick="setModalMode('open')">
+            <div style="font-size: 11px; font-weight: 700;">Maço Atual</div>
+            <div style="font-size: 9px; opacity: 0.85; margin-top: 2px;">Girar na Home</div>
+          </button>
+          <button id="mode-single" type="button" class="mode-opt" onclick="setModalMode('single')">
+            <div style="font-size: 11px; font-weight: 700;">1 Avulso</div>
+            <div style="font-size: 9px; opacity: 0.85; margin-top: 2px;">+1 cigarro</div>
+          </button>
+          <button id="mode-pack" type="button" class="mode-opt" onclick="setModalMode('pack')">
+            <div style="font-size: 11px; font-weight: 700;">Maço Inteiro</div>
+            <div style="font-size: 9px; opacity: 0.85; margin-top: 2px;">Finalizado (20)</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="star-row">
+        <div>
+          <div style="font-size: 12px; font-weight: 700;">Nota</div>
+          <div id="modal-rating-text" style="font-size: 12px; font-weight: 700; color: var(--vibrant);">4.5 / 5.0</div>
+        </div>
+        <div id="modal-stars" class="stars-picker"></div>
+      </div>
+
+      <div>
+        <div class="weekly-label" style="margin-bottom: 6px;">Review / Notas sensoriais</div>
+        <textarea id="modal-review" rows="2" class="text-input" style="resize: none;" placeholder="Sabor, corpo, queima..."></textarea>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px;">
+        <button type="button" class="btn-secondary-dark" onclick="openStoryFromModal()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="2" y="2" width="20" height="20" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+          </svg>
+          Gerar Story
+        </button>
+        <button type="button" class="btn-primary-red" onclick="submitLog()">SALVAR REGISTRO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GERADOR DE STORY 9:16 ESTILO LETTERBOXD ==================== -->
+  <div id="modal-story" class="modal-backdrop" onclick="if(event.target===this) closeStoryModal()">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+
+      <div class="section-head">
+        <div>
+          <h3 class="section-title">Story 9:16 • Instagram</h3>
+          <p class="section-sub">Card estético 1080×1920 px pronto para compartilhar</p>
+        </div>
+        <button type="button" class="pill-btn" onclick="closeStoryModal()">✕</button>
+      </div>
+
+      <!-- Seletor de Tema do Story -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--bg-base);padding:5px;border-radius:12px;border:1px solid var(--border-subtle);">
+        <button id="story-theme-noir" type="button" class="mode-opt active" onclick="setStoryTheme('noir')">
+          <div style="font-size:11px;font-weight:700;">Noir Carmesim</div>
+        </button>
+        <button id="story-theme-blur" type="button" class="mode-opt" onclick="setStoryTheme('blur')">
+          <div style="font-size:11px;font-weight:700;">Capa Blur</div>
+        </button>
+      </div>
+
+      <!-- Preview Canvas 1080x1920 -->
+      <div class="story-preview-frame">
+        <canvas id="story-canvas" width="1080" height="1920"></canvas>
+      </div>
+
+      <!-- Ações de Compartilhamento -->
+      <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:8px;">
+        <button type="button" class="btn-primary-red" onclick="shareStoryToInstagram()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="2" y="2" width="20" height="20" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+          </svg>
+          Postar no Story
+        </button>
+        <button type="button" class="btn-secondary-dark" onclick="downloadStoryPNG()">
+          Baixar PNG
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NOVO MAÇO COM FOTO REAL ==================== -->
+  <div id="modal-new-pack" class="modal-backdrop" onclick="if(event.target===this) closeNewPackModal()">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="section-head">
+        <h3 class="section-title">Cadastrar Maço Oficial</h3>
+        <button type="button" class="pill-btn" onclick="closeNewPackModal()">✕</button>
+      </div>
+
+      <input id="new-brand" type="text" class="text-input" placeholder="Marca (ex: Chesterfield, Kent, Minister)" />
+      <input id="new-variant" type="text" class="text-input" placeholder="Versão (ex: Red, Blue, Silver)" />
+
+      <label class="btn-secondary-dark" style="text-align: center; display: block; cursor: pointer;">
+        Escolher Foto Real do Maço (Galeria / Câmera)
+        <input type="file" accept="image/*" style="display:none;" onchange="handleNewPackImage(event)" />
+      </label>
+      <div id="new-img-status" style="font-size: 11px; color: var(--vibrant); display: none;">Foto real carregada!</div>
+
+      <button type="button" class="btn-primary-red" onclick="createNewPack()">ADICIONAR AO CATÁLOGO</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Salvo!</div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script>
+    // =========================================================================
+    // 1. PWA (manifesto em manifest.webmanifest + service worker) DINÂMICO (BURNBOXD ANDROID)
+    // =========================================================================
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+
+    // =========================================================================
+    // 2. CATÁLOGO OFICIAL DE 12 MARCAS CLÁSSICAS
+    // =========================================================================
+    const DEFAULT_PACKS = [
+      {
+        id: 'camel-blue',
+        brand: 'Camel',
+        variant: 'Blue',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#B5D3E7',
+        topBg: '#B5D3E7',
+        accentHex: '#235789',
+        specs: '20 cigarros • International Blend • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'camel-yellow',
+        brand: 'Camel',
+        variant: 'Filters Yellow',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#EBB624',
+        topBg: '#EBB624',
+        accentHex: '#78350F',
+        specs: '20 cigarros • Turkish & Domestic Blend',
+        customPhoto: ''
+      },
+      {
+        id: 'marlboro-red',
+        brand: 'Marlboro',
+        variant: 'Red',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#C8102E',
+        topBg: '#C8102E',
+        accentHex: '#C8102E',
+        specs: '20 cigarros • Filter Cigarettes • Box',
+        customPhoto: ''
+      },
+      {
+        id: 'marlboro-gold',
+        brand: 'Marlboro',
+        variant: 'Gold',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#D9C38C',
+        topBg: '#D9C38C',
+        accentHex: '#9E8036',
+        specs: '20 cigarros • Original Gold Pack',
+        customPhoto: ''
+      },
+      {
+        id: 'marlboro-ice-blast',
+        brand: 'Marlboro',
+        variant: 'Ice Blast',
+        category: 'Mentolados',
+        capacity: 20,
+        sideBg: '#0E121A',
+        topBg: '#0E121A',
+        accentHex: '#00B4D8',
+        specs: '20 cigarros • Mega Ice Ball',
+        customPhoto: ''
+      },
+      {
+        id: 'lucky-strike-red',
+        brand: 'Lucky Strike',
+        variant: 'Original Red',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#F4F2EC',
+        topBg: '#F4F2EC',
+        accentHex: '#D00000',
+        specs: "20 cigarros • It's Toasted • Box",
+        customPhoto: ''
+      },
+      {
+        id: 'lucky-double-click',
+        brand: 'Lucky Strike',
+        variant: 'Double Click',
+        category: 'Mentolados',
+        capacity: 20,
+        sideBg: '#101115',
+        topBg: '#101115',
+        accentHex: '#10B981',
+        specs: '20 cigarros • Dual Capsule',
+        customPhoto: ''
+      },
+      {
+        id: 'dunhill-carlton',
+        brand: 'Dunhill',
+        variant: 'Carlton',
+        category: 'Fortes',
+        capacity: 20,
+        sideBg: '#6A0E1B',
+        topBg: '#6A0E1B',
+        accentHex: '#6A0E1B',
+        specs: '20 cigarros • International Blend',
+        customPhoto: ''
+      },
+      {
+        id: 'parliament-night',
+        brand: 'Parliament',
+        variant: 'Night Blue',
+        category: 'Suaves',
+        capacity: 20,
+        sideBg: '#0E2249',
+        topBg: '#FFFFFF',
+        accentHex: '#0E2249',
+        specs: '20 cigarros • Recessed Filter',
+        customPhoto: ''
+      },
+      {
+        id: 'rothmans-global',
+        brand: 'Rothmans',
+        variant: 'Global Blue',
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#173782',
+        topBg: '#173782',
+        accentHex: '#173782',
+        specs: '20 cigarros • King Size Box',
+        customPhoto: ''
+      },
+      {
+        id: 'winston-classic',
+        brand: 'Winston',
+        variant: 'Classic Red',
+        category: 'Fortes',
+        capacity: 20,
+        sideBg: '#B91C1C',
+        topBg: '#B91C1C',
+        accentHex: '#B91C1C',
+        specs: '20 cigarros • Classic Red Box',
+        customPhoto: ''
+      },
+      {
+        id: 'gudang-garam',
+        brand: 'Gudang Garam',
+        variant: 'International',
+        category: 'Fortes',
+        capacity: 16,
+        sideBg: '#5A1313',
+        topBg: '#5A1313',
+        accentHex: '#5A1313',
+        specs: '16 cigarros • Filter Kretek',
+        customPhoto: ''
+      }
+    ];
+
+    // =========================================================================
+    // 3. SVG OFICIAL DOS MAÇOS (USADO NA UI E CONVERTIDO PARA O CANVAS 9:16)
+    // =========================================================================
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildPackSVGString(pack, includeAnvisa) {
+      const yShift = includeAnvisa ? 0 : 28;
+
+      const defs = `
+        <defs>
+          <pattern id="iceStripes" width="4" height="10" patternUnits="userSpaceOnUse">
+            <rect width="2" height="10" fill="#B5D3E7"/>
+            <rect x="2" width="2" height="10" fill="#CBE2F1"/>
+          </pattern>
+          <pattern id="taxStampPattern" width="6" height="6" patternUnits="userSpaceOnUse">
+            <rect width="6" height="6" fill="#E6DEC8"/>
+            <path d="M0,3 Q1.5,0 3,3 T6,3" fill="none" stroke="#B69E6B" stroke-width="0.8"/>
+            <path d="M0,5 Q1.5,2 3,5 T6,5" fill="none" stroke="#9C8454" stroke-width="0.6"/>
+          </pattern>
+          <linearGradient id="silverTextGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="48%" stop-color="#CBD5E1"/>
+            <stop offset="55%" stop-color="#94A3B8"/>
+            <stop offset="100%" stop-color="#F8FAFC"/>
+          </linearGradient>
+          <linearGradient id="camelGoldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#F7C96B"/>
+            <stop offset="55%" stop-color="#D9912B"/>
+            <stop offset="100%" stop-color="#9C5B12"/>
+          </linearGradient>
+          <linearGradient id="susPillGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="50%" stop-color="#E2E8F0"/>
+            <stop offset="100%" stop-color="#CBD5E1"/>
+          </linearGradient>
+          <radialGradient id="iceAura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+            <stop offset="65%" stop-color="#E0F2FE" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#B5D3E7" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+      `;
+
+      const taxStamp = `
+        <g transform="translate(81, 0)">
+          <rect x="0" y="0" width="38" height="36" fill="url(#taxStampPattern)" stroke="#9A8F7A" stroke-width="0.6"/>
+          <path d="M0,18 L38,18" stroke="#FFFFFF" stroke-width="0.8" opacity="0.5"/>
+          <text x="19" y="13" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="4.2" font-weight="bold" fill="#5C4D36" letter-spacing="0.4">BRASIL</text>
+          <text x="19" y="28" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="3.8" font-weight="bold" fill="#5C4D36" letter-spacing="0.3">IPI SELO</text>
+        </g>
+      `;
+
+      const anvisa = includeAnvisa ? `
+        <g transform="translate(0, 212)">
+          <rect x="0" y="0" width="200" height="88" fill="#FFD400"/>
+          <line x1="0" y1="0" x2="200" y2="0" stroke="#C7A300" stroke-width="1"/>
+          <text x="100" y="19" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="10.8" fill="#0B0B0D" letter-spacing="0.2">ESTE PRODUTO CAUSA</text>
+          <text x="100" y="36" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="16.5" fill="#0B0B0D" letter-spacing="0.4">CÂNCER</text>
+          <text x="44" y="53" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="11.5" fill="#0B0B0D">PARE</text>
+          <text x="44" y="67" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="11.5" fill="#0B0B0D">DE</text>
+          <text x="44" y="81" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="11.5" fill="#0B0B0D">FUMAR</text>
+          <text x="134" y="48" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="5.6" fill="#0B0B0D">DISQUE SAÚDE</text>
+          <rect x="104" y="51" width="60" height="21" rx="10.5" fill="url(#susPillGrad)" stroke="#7A869A" stroke-width="0.9"/>
+          <text x="134" y="67" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="15.5" fill="#0A3678">136</text>
+          <text x="134" y="78" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="4.3" fill="#0B0B0D">Ouvidoria Geral do SUS</text>
+          <text x="134" y="85" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="6.4" fill="#0B0B0D">www.saude.gov.br</text>
+        </g>
+      ` : '';
+
+      let art = '';
+      switch (pack.id) {
+        case 'camel-blue':
+          art = `
+            <rect width="200" height="300" fill="url(#iceStripes)"/>
+            <ellipse cx="100" cy="${136 + yShift}" rx="86" ry="70" fill="url(#iceAura)"/>
+            ${taxStamp}
+            <g transform="translate(0, ${yShift})">
+              <text x="100" y="54" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="7.2" letter-spacing="2.6" fill="#235789">INTERNATIONAL BLEND</text>
+              <g transform="translate(100, 86)">
+                <text x="-63" y="8" transform="rotate(-14 -63 8)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad)" stroke="#1D5B96" stroke-width="1.8">C</text>
+                <text x="-37" y="1" transform="rotate(-7 -37 1)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad)" stroke="#1D5B96" stroke-width="1.8">A</text>
+                <text x="-6" y="-2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad)" stroke="#1D5B96" stroke-width="1.8">M</text>
+                <text x="28" y="0" transform="rotate(6 28 0)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad)" stroke="#1D5B96" stroke-width="1.8">E</text>
+                <text x="58" y="6" transform="rotate(13 58 6)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="url(#silverTextGrad)" stroke="#1D5B96" stroke-width="1.8">L</text>
+              </g>
+              <text x="100" y="108" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="9.5" letter-spacing="4.2" fill="#235789">BLUE</text>
+              <g transform="translate(0, 4)">
+                <ellipse cx="100" cy="172" rx="56" ry="5" fill="#7FA9C9" opacity="0.5"/>
+                <path d="M68,169 Q70,157 68,148" stroke="#6E9EC1" stroke-width="1.8" fill="none"/>
+                <path d="M68,148 Q59,144 56,150 M68,148 Q61,141 58,143 M68,148 Q75,142 79,147 M68,148 Q74,146 77,152" stroke="#6E9EC1" stroke-width="1.4" fill="none"/>
+                <polygon points="124,169 141,146 156,169" fill="#689EC9"/>
+                <polygon points="141,146 156,169 145,169" fill="#467BA8"/>
+                <path d="M72,131 C74,127 79,127 81,130 L80,133 C82,140 86,144 91,142 C95,134 103,131 110,135 C116,138 121,144 123,152 L126,157 L124,158 L121,153 L121,169 L123,170 L118,170 L118,156 L113,169 L115,170 L110,170 L113,154 L97,154 L94,169 L96,170 L91,170 L93,155 L88,169 L90,170 L85,170 L89,152 C83,149 77,142 76,134 L72,133 Z" fill="url(#camelGoldGrad)" stroke="#8A4E0E" stroke-width="0.6"/>
+              </g>
+              <text x="100" y="191" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="6.8" letter-spacing="3.2" fill="#366A99">SINCE 1913</text>
+            </g>
+            ${anvisa}
+          `;
+          break;
+
+        case 'camel-yellow':
+          art = `
+            <rect width="200" height="300" fill="#EBB624"/>
+            <rect x="7" y="7" width="186" height="286" fill="none" stroke="#854D0E" stroke-width="1.5" opacity="0.6"/>
+            ${taxStamp}
+            <g transform="translate(0, ${yShift})">
+              <text x="100" y="54" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="7" letter-spacing="2.2" fill="#78350F">TURKISH &amp; DOMESTIC BLEND</text>
+              <g transform="translate(100, 86)">
+                <text x="-63" y="8" transform="rotate(-14 -63 8)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="#78350F" stroke="#FEF08A" stroke-width="0.8">C</text>
+                <text x="-37" y="1" transform="rotate(-7 -37 1)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="#78350F" stroke="#FEF08A" stroke-width="0.8">A</text>
+                <text x="-6" y="-2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="#78350F" stroke="#FEF08A" stroke-width="0.8">M</text>
+                <text x="28" y="0" transform="rotate(6 28 0)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="#78350F" stroke="#FEF08A" stroke-width="0.8">E</text>
+                <text x="58" y="6" transform="rotate(13 58 6)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="33" fill="#78350F" stroke="#FEF08A" stroke-width="0.8">L</text>
+              </g>
+              <polygon points="34,172 68,134 102,172" fill="#D97706"/>
+              <polygon points="116,172 142,144 166,172" fill="#B45309"/>
+              <path d="M72,133 C74,129 79,129 81,132 L80,135 C82,142 86,146 91,144 C95,136 103,133 110,137 C116,140 121,146 123,154 L126,159 L124,160 L121,155 L121,171 L123,172 L118,172 L118,158 L113,171 L115,172 L110,172 L113,156 L97,156 L94,171 L96,172 L91,172 L93,157 L88,171 L90,172 L85,172 L89,154 C83,151 77,144 76,136 L72,135 Z" fill="#451A03"/>
+              <text x="100" y="191" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="7" letter-spacing="3" fill="#78350F">SINCE 1913</text>
+            </g>
+            ${anvisa}
+          `;
+          break;
+
+        case 'marlboro-red':
+          art = `
+            <rect width="200" height="300" fill="#FFFFFF"/>
+            <polygon points="0,0 200,0 200,114 100,62 0,114" fill="#C8102E"/>
+            ${taxStamp}
+            <g transform="translate(0, ${yShift})">
+              <g transform="translate(100, 96)">
+                <path d="M-15,-5 L-7,-11 L0,-6 L7,-11 L15,-5 L11,8 L-11,8 Z" fill="#C59B27"/>
+                <circle cx="0" cy="1" r="5.5" fill="#C8102E"/>
+                <text y="3.2" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="6.5" fill="#FFFFFF">PM</text>
+              </g>
+              <text x="100" y="150" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="31" letter-spacing="-1" fill="#111111">Marlboro</text>
+              <text x="100" y="172" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="7.5" letter-spacing="2" fill="#555555">FILTER CIGARETTES</text>
+            </g>
+            ${anvisa}
+          `;
+          break;
+
+        case 'marlboro-gold':
+          art = `
+            <rect width="200" height="300" fill="#FAF8F3"/>
+            <polygon points="0,0 200,0 200,114 100,62 0,114" fill="#D9C38C"/>
+            ${taxStamp}
+            <g transform="translate(0, ${yShift})">
+              <path d="M86,91 L94,85 L100,90 L106,85 L114,91 L110,104 L90,104 Z" fill="#B69645"/>
+              <text x="100" y="150" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="31" letter-spacing="-1" fill="#9E8036">Marlboro</text>
+              <text x="100" y="172" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="10.5" letter-spacing="3.5" fill="#B69645">GOLD</text>
+            </g>
+            ${anvisa}
+          `;
+          break;
+
+        case 'marlboro-ice-blast':
+          art = `
+            <rect width="200" height="300" fill="#0B0E14"/>
+            <polygon points="0,0 200,0 200,112 100,60 0,112" fill="#161D29"/>
+            <polyline points="0,112 100,60 200,112" fill="none" stroke="#00B4D8" stroke-width="3.5"/>
+            ${taxStamp}
+            <g transform="translate(0, ${yShift})">
+              <circle cx="100" cy="100" r="21" fill="#0077B6" opacity="0.45"/>
+              <circle cx="100" cy="100" r="14" fill="#00B4D8"/>
+              <circle cx="95" cy="95" r="4" fill="#E0F7FA"/>
+              <text x="100" y="152" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="29" letter-spacing="-0.8" fill="#FFFFFF">Marlboro</text>
+              <text x="100" y="173" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="10" letter-spacing="2.5" fill="#38BDF8">ICE BLAST</text>
+            </g>
+            ${anvisa}
+          `;
+          break;
+
+        case 'lucky-strike-red':
+          art = `
+            <rect width="200" height="300" fill="#F4F2EC"/>
+            ${taxStamp}
+            <g transform="translate(0, ${yShift})">
+              <circle cx="100" cy="116" r="52" fill="#1B4332"/>
+              <circle cx="100" cy="116" r="46" fill="#F4F2EC"/>
+              <circle cx="100" cy="116" r="40" fill="#D00000"/>
+              <rect x="46" y="104" width="108" height="24" rx="2" fill="#111111"/>
+              <text x="100" y="115" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="11" letter-spacing="1.2" fill="#FFFFFF">LUCKY</text>
+              <text x="100" y="125" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="10" letter-spacing="1.8" fill="#FFFFFF">STRIKE</text>
+              <text x="100" y="186" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="8.5" letter-spacing="2" fill="#111111">IT&apos;S TOASTED</text>
+            </g>
+            ${anvisa}
+          `;
+          break;
+
+        case 'lucky-double-click':
+          art = `
+            <rect width="200" height="300" fill="#101115"/>
+            ${taxStamp}
+            <g transform="translate(0, ${yShift})">
+              <circle cx="82" cy="108" r="26" fill="none" stroke="#10B981" stroke-width="4.5"/>
+              <circle cx="82" cy="108" r="14" fill="#10B981"/>
+              <circle cx="118" cy="108" r="26" fill="none" stroke="#8B5CF6" stroke-width="4.5"/>
+              <circle cx="118" cy="108" r="14" fill="#8B5CF6"/>
+              <text x="100" y="162" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="15.5" letter-spacing="1.4" fill="#FFFFFF">LUCKY STRIKE</text>
+              <text x="100" y="180" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="9.5" letter-spacing="2.4" fill="#34D399">DOUBLE CLICK</text>
+            </g>
+            ${anvisa}
+          `;
+          break;
+
+        case 'dunhill-carlton':
+          art = `
+            <rect width="200" height="300" fill="#6A0E1B"/>
+            <rect x="10" y="10" width="180" height="280" fill="none" stroke="#D4AF37" stroke-width="1.2" opacity="0.7"/>
+            ${taxStamp}
+            <g transform="translate(0, ${yShift})">
+              <circle cx="100" cy="86" r="17" fill="none" stroke="#D4AF37" stroke-width="1.5"/>
+              <path d="M91,91 L94,81 L100,86 L106,81 L109,91 Z" fill="#D4AF37"/>
+              <text x="100" y="132" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="22" letter-spacing="3.5" fill="#F3E5AB">DUNHILL</text>
+              <line x1="52" y1="142" x2="148" y2="142" stroke="#D4AF37" stroke-width="1.2"/>
+              <text x="100" y="160" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="10" letter-spacing="3.5" fill="#E5C158">CARLTON</text>
+            </g>
+            ${anvisa}
+          `;
+          break;
+
+        case 'parliament-night':
+          art = `
+            <rect width="200" height="300" fill="#FFFFFF"/>
+            <rect x="0" y="76" width="200" height="224" fill="#0E2249"/>
+            <polygon points="0,76 200,52 200,76 0,100" fill="#CBD5E1"/>
+            <polygon points="0,100 200,76 200,83 0,107" fill="#38BDF8"/>
+            ${taxStamp}
+            <g transform="translate(0, ${yShift})">
+              <circle cx="100" cy="124" r="15" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+              <text x="100" y="129" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="13" fill="#E2E8F0">P</text>
+              <text x="100" y="162" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="16.5" letter-spacing="2" fill="#FFFFFF">PARLIAMENT</text>
+              <text x="100" y="180" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="9" letter-spacing="2.5" fill="#7DD3FC">NIGHT BLUE</text>
+            </g>
+            ${anvisa}
+          `;
+          break;
+
+        case 'winston-classic':
+          art = `
+            <rect width="200" height="300" fill="#FFFFFF"/>
+            <rect x="0" y="0" width="200" height="148" fill="#B91C1C"/>
+            ${taxStamp}
+            <g transform="translate(0, ${yShift})">
+              <path d="M70,84 Q100,66 130,84 Q100,78 70,84 Z" fill="#FBBF24"/>
+              <circle cx="100" cy="76" r="4.5" fill="#FBBF24"/>
+              <text x="100" y="124" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="28" letter-spacing="0.8" fill="#FFFFFF">Winston</text>
+              <text x="100" y="172" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="10.5" letter-spacing="3.5" fill="#B91C1C">CLASSIC</text>
+            </g>
+            ${anvisa}
+          `;
+          break;
+
+        case 'rothmans-global':
+          art = `
+            <rect width="200" height="300" fill="#173782"/>
+            ${taxStamp}
+            <g transform="translate(0, ${yShift})">
+              <rect x="84" y="72" width="32" height="34" rx="6" fill="#D4AF37"/>
+              <text x="100" y="95" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="18" fill="#173782">R</text>
+              <text x="100" y="138" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="22" letter-spacing="1.5" fill="#FFFFFF">Rothmans</text>
+              <text x="100" y="158" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="9" letter-spacing="3" fill="#FDE68A">GLOBAL BLUE</text>
+            </g>
+            ${anvisa}
+          `;
+          break;
+
+        case 'gudang-garam':
+          art = `
+            <rect width="200" height="300" fill="#5A1313"/>
+            <rect x="10" y="10" width="180" height="280" rx="5" fill="none" stroke="#D4AF37" stroke-width="2.5"/>
+            ${taxStamp}
+            <g transform="translate(0, ${yShift})">
+              <rect x="34" y="78" width="132" height="54" rx="4" fill="#3B0D0D" stroke="#D4AF37" stroke-width="1.4"/>
+              <polygon points="46,124 72,96 98,124" fill="#92400E"/>
+              <polygon points="84,124 114,92 148,124" fill="#B45309"/>
+              <text x="100" y="58" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="15.5" letter-spacing="1" fill="#FDE68A">GUDANG GARAM</text>
+              <text x="100" y="156" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="9.5" letter-spacing="2" fill="#FBBF24">INTERNATIONAL</text>
+              <text x="100" y="172" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="8" letter-spacing="1.5" fill="#FDE68A">16 FILTER KRETEK</text>
+            </g>
+            ${anvisa}
+          `;
+          break;
+
+        default:
+          art = `
+            <rect width="200" height="300" fill="#8B0016"/>
+            <polygon points="0,0 200,0 200,112 100,62 0,112" fill="#0D0D0F" opacity="0.35"/>
+            ${taxStamp}
+            <g transform="translate(0, ${yShift})">
+              <text x="100" y="138" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="22" fill="#FFFFFF">${esc(pack.brand)}</text>
+              <text x="100" y="160" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="10" letter-spacing="2" fill="#F4F4F6">${esc(pack.variant).toUpperCase()}</text>
+            </g>
+            ${anvisa}
+          `;
+          break;
+      }
+
+      return `<svg viewBox="0 0 200 300" width="200" height="300" style="width:100%;height:100%;display:block;" xmlns="http://www.w3.org/2000/svg">${defs}${art}<line x1="0" y1="74" x2="200" y2="74" stroke="#000000" stroke-width="1.3" opacity="0.32"/><line x1="0" y1="75.3" x2="200" y2="75.3" stroke="#FFFFFF" stroke-width="0.9" opacity="0.25"/></svg>`;
+    }
+
+    function getPackFrontHTML(pack) {
+      if (pack.customPhoto) {
+        return `
+          <div style="position:relative;width:100%;height:100%;background:#111;">
+            <img src="${esc(pack.customPhoto)}" alt="${esc(pack.brand)}" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            <div class="pack-pixel-grid ${state.pixelFilter ? '' : 'is-off'}"></div>
+            <div class="cellophane-gloss"></div>
+          </div>
+        `;
+      }
+      return `
+        <div style="position:relative;width:100%;height:100%;background:#121216;">
+          ${buildPackSVGString(pack, state.showAnvisa)}
+          <div class="pack-pixel-grid ${state.pixelFilter ? '' : 'is-off'}"></div>
+          <div class="cellophane-gloss"></div>
+        </div>
+      `;
+    }
+
+    function renderPack2D(pack) {
+      return `<div class="pack-2d-wrap">${getPackFrontHTML(pack)}</div>`;
+    }
+
+    function render3DPackFaces(pack) {
+      const sideBg = pack.sideBg || '#8B0016';
+      const topBg = pack.topBg || sideBg;
+      const lightColors = ['#FFFFFF', '#FAF8F3', '#F4F2EC', '#EBB624', '#D9C38C', '#B5D3E7'];
+      const txtColor = lightColors.includes(sideBg) ? '#111111' : '#FFFFFF';
+
+      document.getElementById('face-front').innerHTML = getPackFrontHTML(pack);
+      document.getElementById('face-back').innerHTML = getPackFrontHTML(pack);
+
+      document.getElementById('face-right').innerHTML = `
+        <div style="width:100%;height:100%;background:${sideBg};color:${txtColor};display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 4px;">
+          <span style="font-size:8px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;writing-mode:vertical-rl;">${esc(pack.brand)}</span>
+          <div style="width:20px;height:48px;background:#FFF;padding:2px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="height:2px;background:#000;"></div>
+            <div style="height:3px;background:#000;"></div>
+            <div style="height:1px;background:#000;"></div>
+            <div style="height:3px;background:#000;"></div>
+            <div style="height:2px;background:#000;"></div>
+            <div style="height:3px;background:#000;"></div>
+          </div>
+          <span style="font-size:7px;font-weight:700;opacity:0.85;writing-mode:vertical-rl;">${pack.capacity || 20} CIGS</span>
+          <div class="cellophane-gloss"></div>
+        </div>
+      `;
+
+      document.getElementById('face-left').innerHTML = `
+        <div style="width:100%;height:100%;background:${sideBg};color:${txtColor};display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 4px;">
+          <span style="font-size:8px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg);">${esc(pack.brand)} ${esc(pack.variant)}</span>
+          <span style="font-size:7px;font-weight:700;opacity:0.75;writing-mode:vertical-rl;transform:rotate(180deg);">BURNBOXD</span>
+          <div class="cellophane-gloss"></div>
+        </div>
+      `;
+
+      document.getElementById('face-top').innerHTML = `
+        <div style="width:100%;height:100%;background:${topBg};color:${txtColor};display:flex;align-items:center;justify-content:center;position:relative;">
+          <div style="width:32px;height:100%;background:#E6DEC8;border-left:1px solid #9A8F7A;border-right:1px solid #9A8F7A;display:flex;align-items:center;justify-content:center;">
+            <span style="font-size:6px;font-weight:700;color:#5C4D36;">IPI</span>
+          </div>
+          <div class="cellophane-gloss"></div>
+        </div>
+      `;
+
+      document.getElementById('face-bottom').innerHTML = `
+        <div style="width:100%;height:100%;background:#D4D4D8;color:#27272A;display:flex;align-items:center;justify-content:center;">
+          <span style="font-size:8px;font-weight:700;letter-spacing:0.15em;">CLASS A</span>
+          <div class="cellophane-gloss"></div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. ESTADO, PERFIL, FRIENDS & PERSISTÊNCIA (burnboxd_v1)
+    // =========================================================================
+    const STORE_KEY = 'burnboxd_v1';
+
+    const DEFAULT_FRIENDS = []; // amigos reais vêm do Firestore
+
+    let state = {
+      packs: [],
+      logs: [],
+      friends: [],
+      profile: {
+        name: 'Você',
+        handle: '@burnboxd',
+        avatar: ''
+      },
+      following: [],
+      updatedAt: 0,
+      cloudConnected: false,
+      activePack: { packId: 'camel-blue', smoked: 6, total: 20 },
+      activeTab: 'home',
+      category: 'Todos',
+      search: '',
+      pixelFilter: true,
+      showAnvisa: true,
+      modalPackId: null,
+      modalMode: 'open',
+      modalRating: 4.5,
+      modalFav: false,
+      newPackPhoto: '',
+      storyPayload: null,
+      storyTheme: 'noir'
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORE_KEY);
+        if (saved) {
+          const data = JSON.parse(saved);
+          state.packs = Array.isArray(data.packs) && data.packs.length ? data.packs : [...DEFAULT_PACKS];
+          state.logs = Array.isArray(data.logs) ? data.logs : [];
+          state.friends = [];
+          state.profile = data.profile || { name: 'Você', handle: '@burnboxd', avatar: '' };
+          state.following = Array.isArray(data.following) ? data.following : [];
+          state.updatedAt = data.updatedAt || 0;
+          state.activePack = data.activePack || { packId: 'camel-blue', smoked: 6, total: 20 };
+          state.pixelFilter = typeof data.pixelFilter === 'boolean' ? data.pixelFilter : true;
+          state.showAnvisa = typeof data.showAnvisa === 'boolean' ? data.showAnvisa : true;
+          return;
+        }
+      } catch (e) {}
+
+      const now = Date.now();
+      const day = 86400000;
+      state.packs = [...DEFAULT_PACKS];
+      state.friends = [...DEFAULT_FRIENDS];
+      state.activePack = { packId: 'camel-blue', smoked: 6, total: 20 };
+      state.logs = [
+        { id: 'l1', packId: 'camel-blue', type: 'single', units: 2, rating: 4.5, favorite: true, review: 'Suave, geladinho na medida e queima limpa.', timestamp: now - 3600000 },
+        { id: 'l2', packId: 'marlboro-red', type: 'pack', units: 20, rating: 5.0, favorite: true, review: 'Clássico absoluto.', timestamp: now - day * 2 },
+        { id: 'l3', packId: 'lucky-strike-red', type: 'single', units: 3, rating: 4.0, favorite: true, review: 'Tostado marcante.', timestamp: now - day * 4 }
+      ];
+      saveState();
+    }
+
+    function saveState(skipCloud) {
+      if (!skipCloud) state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+          packs: state.packs,
+          logs: state.logs,
+          following: state.following,
+          updatedAt: state.updatedAt,
+          profile: state.profile,
+          activePack: state.activePack,
+          pixelFilter: state.pixelFilter,
+          showAnvisa: state.showAnvisa
+        }));
+      } catch (e) {}
+      if (!skipCloud) scheduleCloudPush();
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__tTimer);
+      window.__tTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function togglePixel() {
+      state.pixelFilter = !state.pixelFilter;
+      saveState();
+      syncTopToggles();
+      toast(state.pixelFilter ? 'Filtro Pixel ativado' : 'Filtro Pixel desativado');
+    }
+
+    function toggleAnvisa() {
+      state.showAnvisa = !state.showAnvisa;
+      saveState();
+      syncTopToggles();
+      renderAll();
+      toast(state.showAnvisa ? 'Embalagem Oficial Brasil (ANVISA)' : 'Embalagem Limpa');
+    }
+
+    function syncTopToggles() {
+      const pOverlay = document.getElementById('pixel-overlay');
+      const btnPixel = document.getElementById('btn-pixel');
+      const btnAnvisa = document.getElementById('btn-anvisa');
+
+      pOverlay.classList.toggle('is-off', !state.pixelFilter);
+      btnPixel.textContent = state.pixelFilter ? 'PIXEL: ON' : 'PIXEL: OFF';
+      btnPixel.classList.toggle('active', state.pixelFilter);
+
+      btnAnvisa.textContent = state.showAnvisa ? 'ANVISA BR' : 'LIMPA';
+      btnAnvisa.classList.toggle('active', state.showAnvisa);
+
+      document.querySelectorAll('.pack-pixel-grid').forEach(el => {
+        el.classList.toggle('is-off', !state.pixelFilter);
+      });
+    }
+
+    // =========================================================================
+    // 5. INTERAÇÃO TÁTIL DO MAÇO 3D INCLINADO NA TELA INICIAL
+    // =========================================================================
+    function setup3DPackTouch() {
+      const box = document.getElementById('pack-box-3d');
+      const rig = document.getElementById('pack-tilt-rig');
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let manualRotY = 0;
+      let manualTiltX = -16;
+      let moved = false;
+
+      const begin = (x, y) => {
+        dragging = true;
+        moved = false;
+        startX = x;
+        startY = y;
+        box.classList.add('is-dragging');
+        box.style.transform = `rotateY(${manualRotY}deg)`;
+      };
+
+      const move = (x, y) => {
+        if (!dragging) return;
+        const dx = x - startX;
+        const dy = y - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+        manualRotY += dx * 0.85;
+        manualTiltX = Math.max(-34, Math.min(20, manualTiltX - dy * 0.35));
+        box.style.transform = `rotateY(${manualRotY}deg)`;
+        rig.style.transform = `rotateX(${manualTiltX}deg) rotateZ(-12deg)`;
+        startX = x;
+        startY = y;
+      };
+
+      const end = () => {
+        if (!dragging) return;
+        dragging = false;
+        box.classList.remove('is-dragging');
+        box.style.transform = '';
+        rig.style.transition = 'transform 0.5s ease';
+        rig.style.transform = 'rotateX(-16deg) rotateZ(-12deg)';
+        setTimeout(() => { rig.style.transition = ''; }, 500);
+
+        if (!moved) {
+          openLogModal(getActivePack().id);
+        }
+      };
+
+      box.addEventListener('mousedown', e => begin(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+      window.addEventListener('mouseup', end);
+
+      box.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) begin(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      box.addEventListener('touchmove', e => {
+        if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      box.addEventListener('touchend', end);
+    }
+
+    // =========================================================================
+    // 6. TELA INICIAL + STATUS SEMANAL
+    // =========================================================================
+    function getActivePack() {
+      if (state.activePack) {
+        return state.packs.find(p => p.id === state.activePack.packId) || state.packs[0];
+      }
+      return state.packs[0];
+    }
+
+    function getWeeklyData() {
+      const now = new Date();
+      const dow = now.getDay();
+      const diffMon = dow === 0 ? 6 : dow - 1;
+      const monStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffMon, 0, 0, 0, 0).getTime();
+
+      const days = [0, 0, 0, 0, 0, 0, 0];
+      let total = 0;
+
+      state.logs.forEach(l => {
+        if (l.timestamp >= monStart) {
+          const d = new Date(l.timestamp);
+          const idx = d.getDay() === 0 ? 6 : d.getDay() - 1;
+          const u = l.units || 1;
+          days[idx] += u;
+          total += u;
+        }
+      });
+
+      return { total, days, todayIdx: diffMon };
+    }
+
+    function renderHome() {
+      const pack = getActivePack();
+      render3DPackFaces(pack);
+
+      const cap = pack.capacity || 20;
+      const smoked = state.activePack ? Math.min(state.activePack.smoked, cap) : 0;
+      const remaining = Math.max(0, cap - smoked);
+
+      document.getElementById('home-pack-title').textContent = `${pack.brand} ${pack.variant}`;
+      document.getElementById('open-pack-progress').textContent = `${remaining} / ${cap} restantes`;
+
+      const { total, days, todayIdx } = getWeeklyData();
+      document.getElementById('weekly-total').textContent = total;
+
+      const labels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+      const maxVal = Math.max(1, ...days);
+      document.getElementById('week-bars').innerHTML = days.map((val, i) => {
+        const pct = val > 0 ? Math.max(20, Math.round((val / maxVal) * 100)) : 0;
+        return `
+          <div class="week-col">
+            <span class="week-col-val">${val > 0 ? val : ''}</span>
+            <div class="week-col-track">
+              <div class="week-col-fill" style="height:${pct}%"></div>
+            </div>
+            <span class="week-col-day ${i === todayIdx ? 'today' : ''}">${labels[i]}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickSmokeOne() {
+      const pack = getActivePack();
+      const cap = pack.capacity || 20;
+
+      if (!state.activePack || state.activePack.packId !== pack.id) {
+        state.activePack = { packId: pack.id, smoked: 1, total: cap };
+      } else {
+        state.activePack.smoked += 1;
+      }
+
+      const finished = state.activePack.smoked >= cap;
+
+      state.logs.unshift({
+        id: 'log-' + Date.now(),
+        packId: pack.id,
+        type: finished ? 'pack' : 'single',
+        units: 1,
+        rating: 4.5,
+        favorite: false,
+        review: finished ? `Maço de ${pack.brand} ${pack.variant} finalizado!` : '',
+        timestamp: Date.now()
+      });
+
+      if (finished) {
+        state.activePack = { packId: pack.id, smoked: 0, total: cap };
+        toast(`Maço finalizado (${cap}/${cap})! Novo iniciado.`);
+      } else {
+        toast(`+1 cigarro (${cap - state.activePack.smoked}/${cap} restantes)`);
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 7. CATÁLOGO OFICIAL
+    // =========================================================================
+    const CATS = ['Todos', 'Clássicos', 'Suaves', 'Mentolados', 'Fortes'];
+
+    function renderCatalog() {
+      document.getElementById('category-chips').innerHTML = CATS.map(c => `
+        <button type="button" class="chip ${state.category === c ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>
+      `).join('');
+
+      const q = state.search.toLowerCase();
+      const filtered = state.packs.filter(p => {
+        const okCat = state.category === 'Todos' || p.category === state.category;
+        const okText = !q || p.brand.toLowerCase().includes(q) || p.variant.toLowerCase().includes(q);
+        return okCat && okText;
+      });
+
+      const activeId = getActivePack().id;
+
+      document.getElementById('catalog-grid').innerHTML = filtered.map(p => {
+        const pLogs = state.logs.filter(l => l.packId === p.id);
+        const totalUnits = pLogs.reduce((s, l) => s + (l.units || 1), 0);
+        const avg = pLogs.length ? (pLogs.reduce((s, l) => s + (l.rating || 0), 0) / pLogs.length).toFixed(1) : '—';
+
+        return `
+          <div class="pack-tile ${p.id === activeId ? 'is-current' : ''}" onclick="openLogModal('${p.id}')">
+            <div style="position:relative;">
+              ${renderPack2D(p)}
+              ${totalUnits > 0 ? `<span class="pack-count-badge">${totalUnits}</span>` : ''}
+            </div>
+            <div class="tile-meta">
+              <div class="tile-brand">${esc(p.brand)}</div>
+              <div class="tile-variant">${esc(p.variant)}</div>
+              <div class="tile-foot">
+                <span style="color:${avg !== '—' ? 'var(--vibrant)' : 'var(--text-muted)'};">${avg !== '—' ? '★ ' + avg : '—'}</span>
+                <span style="color:#FF7A8A;">+ Log</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setCat(c) { state.category = c; renderCatalog(); }
+    function onSearchCatalog(val) { state.search = val.trim(); renderCatalog(); }
+
+    // =========================================================================
+    // 8. MODAL DE LOG / AVALIAR MAÇO
+    // =========================================================================
+    function openLogModal(packId) {
+      const pack = state.packs.find(p => p.id === packId);
+      if (!pack) return;
+
+      state.modalPackId = pack.id;
+      state.modalMode = 'open';
+      state.modalRating = 4.5;
+      state.modalFav = state.logs.some(l => l.packId === pack.id && l.favorite);
+
+      document.getElementById('modal-pack-art').innerHTML = renderPack2D(pack);
+      document.getElementById('modal-pack-brand').textContent = pack.brand;
+      document.getElementById('modal-pack-name').textContent = pack.variant;
+      document.getElementById('modal-pack-specs').textContent = pack.specs || '20 cigarros';
+      document.getElementById('modal-review').value = '';
+
+      updateModalUI();
+      document.getElementById('modal-log').classList.add('open');
+    }
+
+    function closeLogModal() {
+      document.getElementById('modal-log').classList.remove('open');
+    }
+
+    function setModalMode(m) { state.modalMode = m; updateModalUI(); }
+    function toggleModalFav() { state.modalFav = !state.modalFav; updateModalUI(); }
+    function setModalRating(r) { state.modalRating = r; updateModalUI(); }
+
+    function updateModalUI() {
+      ['open', 'single', 'pack'].forEach(m => {
+        document.getElementById('mode-' + m).classList.toggle('active', state.modalMode === m);
+      });
+
+      const favBtn = document.getElementById('btn-modal-fav');
+      favBtn.textContent = state.modalFav ? '♥ Favorito' : '♡ Favorito';
+      favBtn.classList.toggle('active', state.modalFav);
+
+      document.getElementById('modal-rating-text').textContent = `${state.modalRating.toFixed(1)} / 5.0`;
+
+      let starsHtml = '';
+      for (let i = 1; i <= 5; i++) {
+        const full = state.modalRating >= i;
+        const half = !full && state.modalRating >= i - 0.5;
+        starsHtml += `
+          <div class="star-btn">
+            <button type="button" class="star-half-hit left" onclick="setModalRating(${i - 0.5})"></button>
+            <button type="button" class="star-half-hit right" onclick="setModalRating(${i})"></button>
+            <svg width="22" height="22" viewBox="0 0 24 24">
+              <defs>
+                <linearGradient id="st-${i}">
+                  <stop offset="50%" stop-color="#FF1E38"/>
+                  <stop offset="50%" stop-color="#272730"/>
+                </linearGradient>
+              </defs>
+              <path fill="${full ? '#FF1E38' : half ? `url(#st-${i})` : '#272730'}" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+          </div>
+        `;
+      }
+      document.getElementById('modal-stars').innerHTML = starsHtml;
+    }
+
+    function uploadRealPhotoForSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !state.modalPackId) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const pack = state.packs.find(p => p.id === state.modalPackId);
+        if (pack) {
+          pack.customPhoto = reader.result;
+          saveState();
+          document.getElementById('modal-pack-art').innerHTML = renderPack2D(pack);
+          renderAll();
+          toast('Foto real aplicada ao maço!');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitLog() {
+      const pack = state.packs.find(p => p.id === state.modalPackId);
+      if (!pack) return;
+      const cap = pack.capacity || 20;
+      const review = document.getElementById('modal-review').value.trim();
+
+      let units = 1;
+      if (state.modalMode === 'open') {
+        state.activePack = { packId: pack.id, smoked: 1, total: cap };
+        units = 1;
+      } else if (state.modalMode === 'pack') {
+        units = cap;
+      }
+
+      state.logs.unshift({
+        id: 'log-' + Date.now(),
+        packId: pack.id,
+        type: state.modalMode,
+        units,
+        rating: state.modalRating,
+        favorite: state.modalFav,
+        review,
+        timestamp: Date.now()
+      });
+
+      saveState();
+      closeLogModal();
+      renderAll();
+
+      if (state.modalMode === 'open') {
+        switchTab('home');
+        toast(`${pack.brand} ${pack.variant} girando na tela inicial!`);
+      } else {
+        toast('Registro salvo no Diário!');
+      }
+    }
+
+    // =========================================================================
+    // 9. GERADOR DE STORY 9:16 (1080x1920 PX) ESTILO LETTERBOXD PARA INSTAGRAM
+    // =========================================================================
+    function openStoryFromModal() {
+      const pack = state.packs.find(p => p.id === state.modalPackId) || getActivePack();
+      const cap = pack.capacity || 20;
+      const review = document.getElementById('modal-review').value.trim();
+      const typeLabel = state.modalMode === 'pack'
+        ? `MAÇO INTEIRO • ${cap} UN.`
+        : state.modalMode === 'open'
+          ? 'FUMANDO AGORA'
+          : 'CIGARRO AVULSO';
+
+      closeLogModal();
+      openStoryGenerator({
+        packId: pack.id,
+        typeLabel,
+        rating: state.modalRating,
+        review,
+        timestamp: Date.now()
+      });
+    }
+
+    function openStoryFromDiary(logId) {
+      const log = state.logs.find(l => l.id === logId);
+      if (!log) return;
+      const pack = state.packs.find(p => p.id === log.packId) || state.packs[0];
+      const typeLabel = log.type === 'pack'
+        ? `MAÇO INTEIRO • ${log.units} UN.`
+        : log.type === 'open'
+          ? 'MAÇO ABERTO'
+          : `${log.units} CIGARRO${log.units > 1 ? 'S' : ''} AVULSO`;
+
+      openStoryGenerator({
+        packId: pack.id,
+        typeLabel,
+        rating: log.rating || 4.5,
+        review: log.review || '',
+        timestamp: log.timestamp || Date.now()
+      });
+    }
+
+    function openStoryGenerator(payload) {
+      state.storyPayload = payload;
+      document.getElementById('story-theme-noir').classList.toggle('active', state.storyTheme === 'noir');
+      document.getElementById('story-theme-blur').classList.toggle('active', state.storyTheme === 'blur');
+      document.getElementById('modal-story').classList.add('open');
+      renderStoryCanvas();
+    }
+
+    function closeStoryModal() {
+      document.getElementById('modal-story').classList.remove('open');
+    }
+
+    function setStoryTheme(theme) {
+      state.storyTheme = theme;
+      document.getElementById('story-theme-noir').classList.toggle('active', theme === 'noir');
+      document.getElementById('story-theme-blur').classList.toggle('active', theme === 'blur');
+      renderStoryCanvas();
+    }
+
+    function loadPackImageForCanvas(pack) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+
+        if (pack.customPhoto) {
+          img.src = pack.customPhoto;
+        } else {
+          const svgStr = buildPackSVGString(pack, state.showAnvisa);
+          const encoded = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+          img.src = encoded;
+        }
+      });
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawStarPolygon(ctx, cx, cy, spikes, outerR, innerR) {
+      let rot = Math.PI / 2 * 3;
+      let x = cx;
+      let y = cy;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        x = cx + Math.cos(rot) * outerR;
+        y = cy + Math.sin(rot) * outerR;
+        ctx.lineTo(x, y);
+        rot += step;
+        x = cx + Math.cos(rot) * innerR;
+        y = cy + Math.sin(rot) * innerR;
+        ctx.lineTo(x, y);
+        rot += step;
+      }
+      ctx.lineTo(cx, cy - outerR);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let current = '';
+      for (let i = 0; i < words.length; i++) {
+        const test = current ? current + ' ' + words[i] : words[i];
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = words[i];
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    async function renderStoryCanvas() {
+      const canvas = document.getElementById('story-canvas');
+      if (!canvas || !state.storyPayload) return;
+      const ctx = canvas.getContext('2d');
+      const W = 1080;
+      const H = 1920;
+
+      const payload = state.storyPayload;
+      const pack = state.packs.find(p => p.id === payload.packId) || getActivePack();
+      const packImg = await loadPackImageForCanvas(pack);
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. FUNDO DO STORY (NOIR CARMESIM OU CAPA BLUR)
+      if (state.storyTheme === 'blur') {
+        const baseColor = pack.accentHex || pack.sideBg || '#8B0016';
+        ctx.fillStyle = '#0D0D0F';
+        ctx.fillRect(0, 0, W, H);
+
+        if (packImg) {
+          ctx.save();
+          ctx.filter = 'blur(72px) saturate(165%) brightness(0.55)';
+          ctx.drawImage(packImg, -140, -140, W + 280, H + 280);
+          ctx.restore();
+        } else {
+          const g = ctx.createLinearGradient(0, 0, W, H);
+          g.addColorStop(0, baseColor);
+          g.addColorStop(1, '#0D0D0F');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Degradê escuro editorial para leitura perfeita
+        const overlay = ctx.createLinearGradient(0, 0, 0, H);
+        overlay.addColorStop(0, 'rgba(13, 13, 15, 0.42)');
+        overlay.addColorStop(0.52, 'rgba(13, 13, 15, 0.65)');
+        overlay.addColorStop(1, 'rgba(13, 13, 15, 0.94)');
+        ctx.fillStyle = overlay;
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        // Noir Carmesim
+        ctx.fillStyle = '#0D0D0F';
+        ctx.fillRect(0, 0, W, H);
+
+        const radial1 = ctx.createRadialGradient(W * 0.5, H * 0.34, 40, W * 0.5, H * 0.34, 680);
+        radial1.addColorStop(0, 'rgba(255, 30, 56, 0.30)');
+        radial1.addColorStop(0.45, 'rgba(139, 0, 22, 0.22)');
+        radial1.addColorStop(1, 'rgba(13, 13, 15, 0)');
+        ctx.fillStyle = radial1;
+        ctx.fillRect(0, 0, W, H);
+
+        const radialBottom = ctx.createRadialGradient(W * 0.5, H * 0.95, 20, W * 0.5, H * 0.95, 560);
+        radialBottom.addColorStop(0, 'rgba(139, 0, 22, 0.26)');
+        radialBottom.addColorStop(1, 'rgba(13, 13, 15, 0)');
+        ctx.fillStyle = radialBottom;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Textura sutil de scanline retrô
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+      for (let y = 0; y < H; y += 6) {
+        ctx.fillRect(0, y, W, 2);
+      }
+
+      // Moldura editorial fina estilo pôster
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 2;
+      drawRoundRect(ctx, 56, 56, W - 112, H - 112, 36);
+      ctx.stroke();
+
+      // 2. CABEÇALHO DISCRETO (DATA + ETIQUETA DO LOG)
+      const d = new Date(payload.timestamp);
+      const months = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+      const dateLabel = `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
+
+      ctx.textAlign = 'center';
+      ctx.font = '700 26px "Helvetica Neue", Helvetica, Arial, sans-serif';
+      ctx.fillStyle = '#8E8E98';
+      ctx.fillText(dateLabel, W / 2, 155);
+
+      // Pílula de tipo (MAÇO INTEIRO / CIGARRO AVULSO)
+      const pillText = payload.typeLabel || 'LOGGED';
+      ctx.font = '700 24px "Helvetica Neue", Helvetica, Arial, sans-serif';
+      const pillW = ctx.measureText(pillText).width + 64;
+      const pillX = (W - pillW) / 2;
+      ctx.fillStyle = 'rgba(255, 30, 56, 0.16)';
+      ctx.strokeStyle = 'rgba(255, 30, 56, 0.55)';
+      ctx.lineWidth = 2;
+      drawRoundRect(ctx, pillX, 185, pillW, 54, 27);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#FF2A42';
+      ctx.fillText(pillText, W / 2, 221);
+
+      // 3. MAÇO OFICIAL EM ALTA NITIDEZ NO CENTRO SUPERIOR
+      const packW = 440;
+      const packH = 660;
+      const packX = (W - packW) / 2;
+      const packY = 305;
+
+      // Sombra realista projetada
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+      ctx.shadowBlur = 65;
+      ctx.shadowOffsetY = 36;
+      ctx.fillStyle = '#141418';
+      drawRoundRect(ctx, packX, packY, packW, packH, 16);
+      ctx.fill();
+      ctx.restore();
+
+      // Desenho do maço recortado com cantos arredondados
+      ctx.save();
+      drawRoundRect(ctx, packX, packY, packW, packH, 16);
+      ctx.clip();
+
+      if (packImg) {
+        ctx.drawImage(packImg, packX, packY, packW, packH);
+      } else {
+        ctx.fillStyle = '#8B0016';
+        ctx.fillRect(packX, packY, packW, packH);
+      }
+
+      // Brilho de celofane diagonal
+      const gloss = ctx.createLinearGradient(packX, packY, packX + packW, packY + packH);
+      gloss.addColorStop(0, 'rgba(255, 255, 255, 0.24)');
+      gloss.addColorStop(0.32, 'rgba(255, 255, 255, 0.03)');
+      gloss.addColorStop(0.65, 'rgba(255, 255, 255, 0)');
+      gloss.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
+      ctx.fillStyle = gloss;
+      ctx.fillRect(packX, packY, packW, packH);
+      ctx.restore();
+
+      // Borda sutil de contorno no maço
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 2;
+      drawRoundRect(ctx, packX, packY, packW, packH, 16);
+      ctx.stroke();
+
+      // 4. MARCA, VARIANTE E ESTRELAS ESTILO LETTERBOXD
+      let cursorY = 1075;
+
+      ctx.textAlign = 'center';
+      ctx.font = '700 30px "Helvetica Neue", Helvetica, Arial, sans-serif';
+      ctx.fillStyle = '#FF2A42';
+      ctx.fillText(pack.brand.toUpperCase(), W / 2, cursorY);
+
+      cursorY += 68;
+      ctx.font = '700 66px "Helvetica Neue", Helvetica, Arial, sans-serif';
+      ctx.fillStyle = '#F4F4F6';
+      ctx.fillText(pack.variant, W / 2, cursorY);
+
+      // Estrelas em Vermelho Vibrante (#FF1E38)
+      cursorY += 74;
+      const rating = payload.rating || 4.5;
+      const starSpacing = 66;
+      const startStarX = W / 2 - (starSpacing * 2);
+
+      for (let i = 1; i <= 5; i++) {
+        const cx = startStarX + (i - 1) * starSpacing;
+        const full = rating >= i;
+        const half = !full && rating >= i - 0.5;
+
+        // Fundo estrela apagada
+        ctx.fillStyle = '#272730';
+        drawStarPolygon(ctx, cx, cursorY, 5, 27, 12);
+        ctx.fill();
+
+        if (full) {
+          ctx.fillStyle = '#FF1E38';
+          drawStarPolygon(ctx, cx, cursorY, 5, 27, 12);
+          ctx.fill();
+        } else if (half) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(cx - 32, cursorY - 32, 32, 64);
+          ctx.clip();
+          ctx.fillStyle = '#FF1E38';
+          drawStarPolygon(ctx, cx, cursorY, 5, 27, 12);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 5. REVIEW DO USUÁRIO COM QUEBRA DE LINHA ELEGANTE
+      if (payload.review && payload.review.trim().length > 0) {
+        cursorY += 84;
+        ctx.font = '400 36px "Helvetica Neue", Helvetica, Arial, sans-serif';
+        ctx.fillStyle = '#E4E4EA';
+        const lines = wrapCanvasText(ctx, `“${payload.review.trim()}”`, 820).slice(0, 4);
+        lines.forEach((line, idx) => {
+          ctx.fillText(line, W / 2, cursorY + idx * 50);
+        });
+      }
+
+      // 6. RODAPÉ EDITORIAL BURNBOXD + @ARROBA
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(220, 1690);
+      ctx.lineTo(W - 220, 1690);
+      ctx.stroke();
+
+      const handleText = (state.profile.handle || '@burnboxd').trim();
+      ctx.font = '700 28px "Helvetica Neue", Helvetica, Arial, sans-serif';
+      ctx.fillStyle = '#8E8E98';
+      ctx.fillText(handleText, W / 2, 1748);
+
+      // Logotipo "BurnBoxd" bicolor no rodapé
+      ctx.font = '700 42px "Helvetica Neue", Helvetica, Arial, sans-serif';
+      const wBurn = ctx.measureText('Burn').width;
+      const wBoxd = ctx.measureText('Boxd').width;
+      const totalLogoW = wBurn + wBoxd;
+      const logoStartX = (W - totalLogoW) / 2;
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#F4F4F6';
+      ctx.fillText('Burn', logoStartX, 1806);
+      ctx.fillStyle = '#FF1E38';
+      ctx.fillText('Boxd', logoStartX + wBurn, 1806);
+    }
+
+    async function shareStoryToInstagram() {
+      const canvas = document.getElementById('story-canvas');
+      if (!canvas) return;
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) {
+          toast('Erro ao gerar imagem');
+          return;
+        }
+        const file = new File([blob], 'burnboxd-story.png', { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'BurnBoxd Story',
+              text: 'Logged on BurnBoxd'
+            });
+            toast('Compartilhado!');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        // Fallback automático caso o navegador não suporte Web Share de arquivos
+        downloadStoryPNG();
+        toast('PNG baixado! Abra o Instagram Stories e selecione da galeria.');
+      }, 'image/png');
+    }
+
+    function downloadStoryPNG() {
+      const canvas = document.getElementById('story-canvas');
+      if (!canvas) return;
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `burnboxd-story-${Date.now()}.png`;
+      a.click();
+      toast('Story 1080×1920 baixado!');
+    }
+
+    // =========================================================================
+    // 10. NOVO MAÇO COM FOTO REAL
+    // =========================================================================
+    function openNewPackModal() {
+      state.newPackPhoto = '';
+      document.getElementById('new-brand').value = '';
+      document.getElementById('new-variant').value = '';
+      document.getElementById('new-img-status').style.display = 'none';
+      document.getElementById('modal-new-pack').classList.add('open');
+    }
+
+    function closeNewPackModal() {
+      document.getElementById('modal-new-pack').classList.remove('open');
+    }
+
+    function handleNewPackImage(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.newPackPhoto = reader.result;
+        document.getElementById('new-img-status').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function createNewPack() {
+      const brand = document.getElementById('new-brand').value.trim();
+      const variant = document.getElementById('new-variant').value.trim();
+      if (!brand || !variant) {
+        toast('Preencha marca e versão!');
+        return;
+      }
+      state.packs.unshift({
+        id: 'custom-' + Date.now(),
+        brand,
+        variant,
+        category: 'Clássicos',
+        capacity: 20,
+        sideBg: '#8B0016',
+        topBg: '#8B0016',
+        accentHex: '#8B0016',
+        specs: '20 cigarros • Catálogo Pessoal',
+        customPhoto: state.newPackPhoto
+      });
+      saveState();
+      closeNewPackModal();
+      renderAll();
+      toast(`${brand} ${variant} adicionado!`);
+    }
+
+    // =========================================================================
+    // 11. DIÁRIO (COM BOTÃO GERAR STORY EM CADA LOG)
+    // =========================================================================
+    function renderDiary() {
+      const totalCigs = state.logs.reduce((s, l) => s + (l.units || 1), 0);
+      const totalPacks = state.logs.filter(l => l.type === 'pack').length;
+      const avg = state.logs.length
+        ? (state.logs.reduce((s, l) => s + (l.rating || 0), 0) / state.logs.length).toFixed(1)
+        : '0.0';
+
+      document.getElementById('stat-total-cigs').textContent = totalCigs;
+      document.getElementById('stat-total-packs').textContent = totalPacks;
+      document.getElementById('stat-avg-rating').textContent = avg;
+      document.getElementById('diary-badge').textContent = `${state.logs.length} logs`;
+
+      document.getElementById('diary-list').innerHTML = state.logs.map(l => {
+        const pack = state.packs.find(p => p.id === l.packId) || state.packs[0];
+        const d = new Date(l.timestamp);
+        const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} às ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        const fullStars = '★'.repeat(Math.floor(l.rating)) + (l.rating % 1 >= 0.5 ? '½' : '');
+        const badgeTxt = l.type === 'pack' ? `MAÇO (${l.units} UN.)` : l.type === 'open' ? 'MAÇO ABERTO' : `${l.units} CIGARRO${l.units > 1 ? 'S' : ''}`;
+
+        return `
+          <div class="diary-card">
+            <div class="diary-thumb" onclick="openLogModal('${pack.id}')">${renderPack2D(pack)}</div>
+            <div class="diary-body">
+              <div class="diary-top">
+                <div class="diary-title">${esc(pack.brand)} ${esc(pack.variant)}</div>
+                <button type="button" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:12px;" onclick="deleteLog('${l.id}')">✕</button>
+              </div>
+              <div class="diary-sub">
+                <span style="color:var(--vibrant);font-weight:700;">${fullStars}</span>
+                ${l.favorite ? '<span style="color:var(--vibrant);">♥</span>' : ''}
+                <span>${dateStr}</span>
+              </div>
+              ${l.review ? `<p class="diary-review">"${esc(l.review)}"</p>` : ''}
+              <div class="diary-actions-row">
+                <span class="tag-pill">${badgeTxt}</span>
+                <button type="button" class="story-mini-btn" onclick="openStoryFromDiary('${l.id}')">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <rect x="2" y="2" width="20" height="20" rx="5"/>
+                    <circle cx="12" cy="12" r="4"/>
+                  </svg>
+                  Story
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteLog(id) {
+      state.logs = state.logs.filter(l => l.id !== id);
+      saveState();
+      renderAll();
+      toast('Registro removido');
+    }
+
+    // =========================================================================
+    // 12. FRIENDS (COMUNIDADE)
+    // =========================================================================
+    function renderFriends() {
+      document.getElementById('friends-live-count').textContent = `${state.friends.length} ativos`;
+      if (!state.friends.length) {
+        document.getElementById('friends-list').innerHTML = '<p class="section-sub" style="padding:16px 4px;">Nenhum amigo por aqui ainda. Mande o link do BurnBoxd pra eles, peça pra definirem nome e @arroba no Perfil e adicione pelo @arroba acima.</p>';
+        return;
+      }
+      document.getElementById('friends-list').innerHTML = state.friends.map(f => {
+        const pack = state.packs.find(p => p.id === f.packId) || state.packs[0];
+        const initials = f.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        const pct = Math.min(100, Math.round((f.smoked / (f.total || 20)) * 100));
+        const stars = '★'.repeat(Math.floor(f.rating)) + (f.rating % 1 >= 0.5 ? '½' : '');
+
+        return `
+          <div class="friend-card">
+            <div class="friend-header">
+              <div class="friend-user">
+                <div class="avatar-circle">
+                  ${f.avatar ? `<img src="${esc(f.avatar)}" alt="${esc(f.name)}" />` : initials}
+                </div>
+                <div style="min-width:0;">
+                  <div style="font-size:13px;font-weight:700;color:var(--text-main);display:flex;align-items:center;gap:6px;">
+                    <span>${esc(f.name)}</span>
+                    <span class="live-dot"></span>
+                  </div>
+                  <div style="font-size:11px;color:var(--text-muted);">${esc(f.handle)} • ${esc(f.updatedAt)}</div>
+                </div>
+              </div>
+              <button type="button" class="pill-btn ${f.liked ? 'active' : ''}" onclick="toggleFriendLike('${f.id}')">
+                🔥 ${f.likes}
+              </button>
+            </div>
+
+            <div class="friend-pack-box">
+              <div style="width:46px;flex-shrink:0;">${renderPack2D(pack)}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:13px;font-weight:700;color:var(--text-main);">${esc(pack.brand)} ${esc(pack.variant)}</span>
+                  <span style="font-size:11px;font-weight:700;color:var(--vibrant);">${stars}</span>
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Fumando agora • ${f.smoked}/${f.total}</div>
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" style="width:${pct}%"></div>
+                </div>
+                ${f.review ? `<p style="font-size:11px;color:#D4D4DC;margin-top:6px;">"${esc(f.review)}"</p>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleFriendLike(id) {
+      const f = state.friends.find(x => x.id === id);
+      if (!f) return;
+      f.liked = !f.liked;
+      f.likes += f.liked ? 1 : -1;
+      renderFriends();
+      if (cloud.db && cloud.uid && f.uid) {
+        const ref = cloud.db.collection('users').doc(f.uid);
+        const op = f.liked
+          ? firebase.firestore.FieldValue.arrayUnion(cloud.uid)
+          : firebase.firestore.FieldValue.arrayRemove(cloud.uid);
+        ref.update({ likedBy: op }).catch(() => {});
+      }
+    }
+
+    function addFriendByHandle() {
+      const input = document.getElementById('add-friend-input');
+      let handle = input.value.trim().toLowerCase();
+      if (!handle) { toast('Digite o @arroba do amigo'); return; }
+      if (!handle.startsWith('@')) handle = '@' + handle;
+      const found = Object.values(cloud.users).find(u => u.uid !== cloud.uid && (u.handle || '').toLowerCase() === handle);
+      if (!found) {
+        toast('Não achei ' + handle + '. Peça pra ele abrir o link e definir esse @ no Perfil.');
+        return;
+      }
+      if (!state.following.includes(found.uid)) state.following.push(found.uid);
+      input.value = '';
+      saveState();
+      refreshFriendsFromCloud();
+      toast('Seguindo ' + handle + '!');
+    }
+
+    // =========================================================================
+    // 13. PERFIL, AVATAR & SINCRONIZAÇÃO NUVEM FIREBASE
+    // =========================================================================
+    function renderProfile() {
+      const nameInput = document.getElementById('profile-name-input');
+      const handleInput = document.getElementById('profile-handle-input');
+
+      nameInput.value = state.profile.name || 'Você';
+      handleInput.value = state.profile.handle || '@burnboxd';
+
+      const initials = (state.profile.name || 'BB').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      const box = document.getElementById('profile-avatar-box');
+      const topBtn = document.getElementById('top-avatar-btn');
+
+      if (state.profile.avatar) {
+        box.innerHTML = `<img src="${esc(state.profile.avatar)}" alt="Avatar" /><span class="avatar-cam-tag">FOTO</span><input type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)" />`;
+        topBtn.innerHTML = `<img src="${esc(state.profile.avatar)}" alt="Avatar" />`;
+      } else {
+        box.innerHTML = `<span id="profile-avatar-initials">${initials}</span><span class="avatar-cam-tag">FOTO</span><input type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)" />`;
+        topBtn.innerHTML = `<span style="font-size:10px;font-weight:700;color:var(--text-main);">${initials}</span>`;
+      }
+
+      // 4 Favoritos
+      const favIds = [];
+      state.logs.forEach(l => {
+        if (l.favorite && !favIds.includes(l.packId) && favIds.length < 4) {
+          favIds.push(l.packId);
+        }
+      });
+
+      let favHtml = '';
+      for (let i = 0; i < 4; i++) {
+        const pack = state.packs.find(p => p.id === favIds[i]);
+        if (pack) {
+          favHtml += `<div class="fav-slot" style="border-style:solid;" onclick="openLogModal('${pack.id}')">${renderPack2D(pack)}</div>`;
+        } else {
+          favHtml += `<div class="fav-slot" onclick="switchTab('catalog')"><span style="color:var(--text-muted);font-size:18px;">+</span></div>`;
+        }
+      }
+      document.getElementById('favorites-4-grid').innerHTML = favHtml;
+    }
+
+    function handleAvatarUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 256;
+          const canvas = document.createElement('canvas');
+          canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const side = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+          state.profile.avatar = canvas.toDataURL('image/jpeg', 0.82);
+          saveState();
+          renderProfile();
+          toast('Foto de perfil atualizada!');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfileMeta() {
+      state.profile.name = document.getElementById('profile-name-input').value.trim() || 'Você';
+      let h = document.getElementById('profile-handle-input').value.trim() || '@burnboxd';
+      if (!h.startsWith('@')) h = '@' + h;
+      state.profile.handle = h;
+      saveState();
+      renderProfile();
+      toast('Perfil salvo!');
+    }
+
+    // =========================================================================
+    // NUVEM REAL: Firebase Auth (anônimo/e-mail) + Firestore
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBy5sLDA64AHcIz1y22n-v3Qb5vN44MV0w",
+      authDomain: "burnboxd.firebaseapp.com",
+      projectId: "burnboxd",
+      storageBucket: "burnboxd.firebasestorage.app",
+      messagingSenderId: "26777500708",
+      appId: "1:26777500708:web:0c2f192ca25d3cc2852cb1",
+      measurementId: "G-37M2DWK2FT"
+    };
+    const cloud = { db: null, auth: null, uid: null, users: {}, pushTimer: null, loadedFor: null, applying: false };
+
+    function setCloudStatus(pillText, active) {
+      const pill = document.getElementById('cloud-status-pill');
+      if (!pill) return;
+      pill.textContent = pillText;
+      pill.classList.toggle('active', !!active);
+    }
+
+    function relativeTime(ts) {
+      if (!ts) return 'agora';
+      const diff = Date.now() - ts;
+      if (diff < 60000) return 'agora mesmo';
+      if (diff < 3600000) return 'há ' + Math.floor(diff / 60000) + ' min';
+      if (diff < 86400000) return 'há ' + Math.floor(diff / 3600000) + 'h';
+      return 'há ' + Math.floor(diff / 86400000) + 'd';
+    }
+
+    function initCloud() {
+      if (typeof firebase === 'undefined') { setCloudStatus('Sem conexão', false); return; }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        cloud.auth = firebase.auth();
+        cloud.db = firebase.firestore();
+      } catch (e) { setCloudStatus('Erro na nuvem', false); return; }
+      cloud.auth.onAuthStateChanged(user => {
+        if (user) {
+          cloud.uid = user.uid;
+          state.cloudConnected = true;
+          setCloudStatus(user.isAnonymous ? 'Nuvem ativa' : 'Conta conectada', true);
+          if (cloud.loadedFor !== user.uid) {
+            cloud.loadedFor = user.uid;
+            loadCloudDoc();
+            listenCloudUsers();
+          }
+        } else {
+          cloud.auth.signInAnonymously().catch(() => setCloudStatus('Sem conexão', false));
+        }
+      });
+    }
+
+    function myCloudDoc() {
+      return {
+        name: state.profile.name || 'Você',
+        handle: state.profile.handle || '@burnboxd',
+        handleLower: (state.profile.handle || '@burnboxd').toLowerCase(),
+        avatar: (state.profile.avatar && state.profile.avatar.length < 700000) ? state.profile.avatar : '',
+        logs: state.logs,
+        activePack: state.activePack,
+        following: state.following,
+        updatedAt: state.updatedAt || Date.now()
+      };
+    }
+
+    function scheduleCloudPush() {
+      if (!cloud.db || !cloud.uid || cloud.applying) return;
+      clearTimeout(cloud.pushTimer);
+      cloud.pushTimer = setTimeout(pushCloud, 1200);
+    }
+
+    function pushCloud() {
+      if (!cloud.db || !cloud.uid) return Promise.resolve();
+      return cloud.db.collection('users').doc(cloud.uid)
+        .set(myCloudDoc(), { merge: true })
+        .then(() => setCloudStatus(cloud.auth.currentUser && !cloud.auth.currentUser.isAnonymous ? 'Conta conectada' : 'Nuvem ativa', true))
+        .catch(() => setCloudStatus('Falha ao sincronizar', false));
+    }
+
+    function syncNow() {
+      if (!cloud.uid) { toast('Ainda conectando na nuvem…'); return; }
+      pushCloud().then(() => toast('Sincronizado com a nuvem!'));
+    }
+
+    function loadCloudDoc() {
+      cloud.db.collection('users').doc(cloud.uid).get().then(snap => {
+        if (snap.exists) {
+          const d = snap.data();
+          const localIsDefault = !state.updatedAt && (!state.profile.name || state.profile.name === 'Você');
+          if (localIsDefault || (d.updatedAt || 0) >= (state.updatedAt || 0)) {
+            cloud.applying = true;
+            if (d.name || d.handle) state.profile = { name: d.name || 'Você', handle: d.handle || '@burnboxd', avatar: d.avatar || '' };
+            if (Array.isArray(d.logs)) state.logs = d.logs;
+            if (d.activePack) state.activePack = d.activePack;
+            if (Array.isArray(d.following)) state.following = d.following;
+            state.updatedAt = d.updatedAt || state.updatedAt;
+            saveState(true);
+            cloud.applying = false;
+            renderAll();
+          } else {
+            pushCloud();
+          }
+        } else {
+          if (!state.profile.handle || state.profile.handle === '@burnboxd') {
+            state.profile.handle = '@burnboxd-' + cloud.uid.slice(0, 4).toLowerCase();
+            saveState(true);
+            renderProfile();
+          }
+          pushCloud();
+          toast('Defina seu nome e @arroba no Perfil pros amigos te acharem');
+        }
+      }).catch(() => setCloudStatus('Falha ao carregar nuvem', false));
+    }
+
+    function listenCloudUsers() {
+      cloud.db.collection('users').limit(200).onSnapshot(qs => {
+        cloud.users = {};
+        qs.forEach(doc => { cloud.users[doc.id] = Object.assign({ uid: doc.id }, doc.data()); });
+        refreshFriendsFromCloud();
+      }, () => {});
+    }
+
+    function refreshFriendsFromCloud() {
+      const others = Object.values(cloud.users).filter(u => u.uid !== cloud.uid && !(u.name === 'Você' && (u.handle || '').startsWith('@burnboxd-')));
+      const followed = others.filter(u => state.following.includes(u.uid));
+      const list = followed.length ? followed : others;
+      state.friends = list
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+        .map(u => {
+          const last = Array.isArray(u.logs) && u.logs.length
+            ? [...u.logs].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))[0] : null;
+          const ap = u.activePack || {};
+          return {
+            id: u.uid,
+            uid: u.uid,
+            name: u.name || 'Sem nome',
+            handle: u.handle || '@burnboxd',
+            avatar: u.avatar || '',
+            packId: ap.packId || (last && last.packId) || 'camel-blue',
+            smoked: typeof ap.smoked === 'number' ? ap.smoked : 0,
+            total: ap.total || 20,
+            rating: last ? (last.rating || 0) : 0,
+            review: last ? (last.review || '') : '',
+            updatedAt: relativeTime(u.updatedAt),
+            likes: Array.isArray(u.likedBy) ? u.likedBy.length : 0,
+            liked: Array.isArray(u.likedBy) && cloud.uid ? u.likedBy.includes(cloud.uid) : false
+          };
+        });
+      renderFriends();
+    }
+
+    function authEmailPassword() {
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-pass').value;
+      if (!email || !pass) { toast('Preencha e-mail e senha'); return; }
+      if (pass.length < 6) { toast('Senha precisa de pelo menos 6 caracteres'); return; }
+      if (!cloud.auth) { toast('Ainda conectando na nuvem…'); return; }
+      const cred = firebase.auth.EmailAuthProvider.credential(email, pass);
+      const user = cloud.auth.currentUser;
+      const link = (user && user.isAnonymous)
+        ? user.linkWithCredential(cred)
+        : cloud.auth.createUserWithEmailAndPassword(email, pass);
+      link.then(() => {
+        setCloudStatus('Conta conectada', true);
+        pushCloud();
+        toast('Conta criada! Seus dados estão salvos nela.');
+      }).catch(err => {
+        if (err.code === 'auth/email-already-in-use' || err.code === 'auth/credential-already-in-use') {
+          cloud.auth.signInWithEmailAndPassword(email, pass)
+            .then(() => toast('Entrou na sua conta!'))
+            .catch(() => toast('Senha incorreta para esse e-mail'));
+        } else if (err.code === 'auth/invalid-email') {
+          toast('E-mail inválido');
+        } else if (err.code === 'auth/weak-password') {
+          toast('Senha fraca: use pelo menos 6 caracteres');
+        } else {
+          toast('Não deu: ' + (err.code || 'erro desconhecido'));
+        }
+      });
+    }
+
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `burnboxd-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Backup JSON exportado!');
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORE_KEY);
+      loadState();
+      renderAll();
+      toast('Dados padrão restaurados');
+    }
+
+    // =========================================================================
+    // 14. NAVEGAÇÃO ENTRE ABAS & INICIALIZAÇÃO
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['home', 'catalog', 'diary', 'friends', 'profile'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('active', t === tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function renderAll() {
+      renderHome();
+      renderCatalog();
+      renderDiary();
+      renderFriends();
+      renderProfile();
+      syncTopToggles();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      setup3DPackTouch();
+      renderAll();
+      initCloud();
+    });
+  </script>
+</body>
+</html>
