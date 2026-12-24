@@ -797,7 +797,8 @@
     }
     .profile-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
 
-    .avatar-cam-tag {
+    .profile-editing .avatar-cam-tag { display: block; }
+    .avatar-cam-tag { display: none;
       position: absolute;
       bottom: 0;
       inset-x: 0;
@@ -807,7 +808,7 @@
       text-align: center;
       padding: 2px 0;
       color: #FFF;
-    }
+     display: none; }
 
     .fav-4-grid {
       display: grid;
@@ -4324,10 +4325,10 @@
       const topBtn = document.getElementById('top-avatar-btn');
 
       if (state.profile.avatar) {
-        box.innerHTML = `<img src="${esc(state.profile.avatar)}" alt="Avatar" /><span class="avatar-cam-tag">FOTO</span><input type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)" />`;
+        box.innerHTML = `<img src="${esc(state.profile.avatar)}" alt="Avatar" /><span class="avatar-cam-tag">FOTO</span><input id="profile-avatar-input" type="file" accept="image/*" style="display:none;" ${typeof profileEditing !== 'undefined' && profileEditing ? '' : 'disabled'} onchange="handleAvatarUpload(event)" />`;
         topBtn.innerHTML = `<img src="${esc(state.profile.avatar)}" alt="Avatar" />`;
       } else {
-        box.innerHTML = `<span id="profile-avatar-initials">${initials}</span><span class="avatar-cam-tag">FOTO</span><input type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)" />`;
+        box.innerHTML = `<span id="profile-avatar-initials">${initials}</span><span class="avatar-cam-tag">FOTO</span><input id="profile-avatar-input" type="file" accept="image/*" style="display:none;" ${typeof profileEditing !== 'undefined' && profileEditing ? '' : 'disabled'} onchange="handleAvatarUpload(event)" />`;
         topBtn.innerHTML = `<span style="font-size:10px;font-weight:700;color:var(--text-main);">${initials}</span>`;
       }
 
@@ -5068,6 +5069,7 @@
           el.style.borderColor = profileEditing ? '' : 'transparent';
         }
       });
+      document.getElementById('view-profile').classList.toggle('profile-editing', profileEditing);
       const btn = document.getElementById('btn-edit-profile');
       btn.textContent = profileEditing ? '✓ Pronto' : '✎ Editar';
       btn.classList.toggle('active', profileEditing);
