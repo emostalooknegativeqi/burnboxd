@@ -2923,7 +2923,7 @@
       const txtColor = lightColors.includes(sideBg) ? '#111111' : '#FFFFFF';
 
       document.getElementById('face-front').innerHTML = getPackFrontHTML(pack);
-      const warnIdx = ([...pack.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 8) + 1;
+      const warnIdx = ([...pack.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 7) + 1;
       document.getElementById('face-back').innerHTML = state.showAnvisa
         ? `<div style="position:relative;width:100%;height:100%;background:#111;">
              <img src="warn-${warnIdx}.jpg" alt="Advertência sanitária" style="width:100%;height:100%;object-fit:cover;display:block;" />
