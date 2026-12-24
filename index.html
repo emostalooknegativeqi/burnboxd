@@ -1113,7 +1113,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">Catálogo Oficial</h2>
-            <p class="section-sub">77 maços no catálogo • Toque para loggar ou criar Story</p>
+            <p class="section-sub">96 maços no catálogo • Toque para loggar ou criar Story</p>
           </div>
           <button type="button" class="btn-primary-red" style="padding: 9px 12px; font-size: 12px;" onclick="openNewPackModal()">+ Maço</button>
         </div>
@@ -2507,6 +2507,25 @@
         specs: '20 cigarros • Box',
         customPhoto: ''
       },
+      { id: 'la-lights', brand: 'L.A.', variant: 'Lights', category: 'Cápsula', price: 12.0, sideBg: '#F8FAFC', topBg: '#F8FAFC' },
+      { id: 'la-menthol', brand: 'L.A.', variant: 'Menthol', category: 'Cápsula', price: 12.0, sideBg: '#047857', topBg: '#047857' },
+      { id: 'djarum-black-menthol', brand: 'Djarum', variant: 'Black Menthol', category: 'Cápsula', price: 12.0, sideBg: '#09090B', topBg: '#09090B' },
+      { id: 'djarum-black-cinnamon', brand: 'Djarum', variant: 'Black Cinnamon', category: 'Cápsula', price: 12.0, sideBg: '#09090B', topBg: '#09090B' },
+      { id: 'djarum-black-ice', brand: 'Djarum', variant: 'Black Ice', category: 'Cápsula', price: 12.0, sideBg: '#09090B', topBg: '#09090B' },
+      { id: 'lm-black-ice', brand: 'L&M', variant: 'Black Ice', category: 'Cápsula', price: 12.0, sideBg: '#0D0D10', topBg: '#0D0D10' },
+      { id: 'dunhill-double-refresh', brand: 'Dunhill', variant: 'Double Refresh', category: 'Cápsula', price: 12.0, sideBg: '#0A0F1C', topBg: '#0A0F1C' },
+      { id: 'dunhill-ice-refresh', brand: 'Dunhill', variant: 'Ice Refresh', category: 'Cápsula', price: 12.0, sideBg: '#081426', topBg: '#081426' },
+      { id: 'dunhill-mix-refresh', brand: 'Dunhill', variant: 'Mix Refresh', category: 'Cápsula', price: 12.0, sideBg: '#160B28', topBg: '#160B28' },
+      { id: 'dunhill-evoque', brand: 'Dunhill', variant: 'Evoque Tabaco', category: 'Cápsula', price: 12.0, sideBg: '#291711', topBg: '#291711' },
+      { id: 'kent-mix-purple', brand: 'Kent', variant: 'Mix Purple Twist', category: 'Cápsula', price: 12.0, sideBg: '#1E0B36', topBg: '#1E0B36' },
+      { id: 'kent-mix-red', brand: 'Kent', variant: 'Mix Red Twist', category: 'Cápsula', price: 12.0, sideBg: '#2A0812', topBg: '#2A0812' },
+      { id: 'kent-mix-green', brand: 'Kent', variant: 'Mix Green Twist', category: 'Cápsula', price: 12.0, sideBg: '#04291E', topBg: '#04291E' },
+      { id: 'camel-kretek-menthol', brand: 'Camel', variant: 'Kretek Menthol', category: 'Cápsula', price: 12.0, sideBg: '#052E2B', topBg: '#052E2B' },
+      { id: 'camel-kretek-berry', brand: 'Camel', variant: 'Kretek Berry', category: 'Cápsula', price: 12.0, sideBg: '#2B0918', topBg: '#2B0918' },
+      { id: 'lm-kretek', brand: 'L&M', variant: 'Kretek', category: 'Cápsula', price: 12.0, sideBg: '#1C1411', topBg: '#1C1411' },
+      { id: 'lucky-melancia', brand: 'Lucky Strike', variant: 'Melancia', category: 'Cápsula', price: 12.0, sideBg: '#180B12', topBg: '#180B12' },
+      { id: 'vila-rica', brand: 'Vila Rica', variant: 'Filtro', category: 'Cápsula', price: 12.0, sideBg: '#991B1B', topBg: '#991B1B' },
+      { id: 'ouro-fino', brand: 'Ouro Fino', variant: 'Original', category: 'Cápsula', price: 12.0, sideBg: '#B45309', topBg: '#B45309' },
       { id: 'rothmans-click', brand: 'Rothmans', variant: 'Click', category: 'Cápsula', price: 12.5, nicotine: '0.7mg', tar: '8mg', co: '9mg', sideBg: '#123A7A', topBg: '#0C2A5C', capsules: ['#35C759'] },
       { id: 'kent-iswitch', brand: 'Kent', variant: 'iSwitch', category: 'Cápsula', price: 14.0, nicotine: '0.6mg', tar: '7mg', co: '8mg', sideBg: '#E8EEF4', topBg: '#C9D6E4', capsules: ['#35C759'] },
       { id: 'lucky-double-click-purple', brand: 'Lucky Strike', variant: 'Double Click Purple', category: 'Cápsula', price: 13.0, nicotine: '0.7mg', tar: '8mg', co: '9mg', sideBg: '#FFFFFF', topBg: '#EDEDF2', capsules: ['#7C3AED', '#35C759'] },
@@ -2534,6 +2553,25 @@
     // faixa diagonal, superslim, kretek) nas cores oficiais de cada variante.
     // Especificação visual por maço (fundo em gradiente, elemento principal, cápsulas)
     const PACK_ART = {
+      'la-lights': { bg:['#F8FAFC','#EDEFF3'], ink:'#DC2626', accent:'#D4AF37', caps:[] },
+      'la-menthol': { bg:['#047857','#064E3B'], ink:'#FFFFFF', accent:'#34D399', caps:[] },
+      'djarum-black-menthol': { bg:['#09090B','#050506'], ink:'#FFFFFF', accent:'#10B981', caps:[] },
+      'djarum-black-cinnamon': { bg:['#09090B','#050506'], ink:'#FFFFFF', accent:'#D97706', caps:[] },
+      'djarum-black-ice': { bg:['#09090B','#050506'], ink:'#FFFFFF', accent:'#38BDF8', caps:['#38BDF8'] },
+      'lm-black-ice': { bg:['#0D0D10','#060608'], chev:['#0F172A','#22D3EE'], ink:'#FFFFFF', accent:'#22D3EE', caps:['#22D3EE'] },
+      'dunhill-double-refresh': { bg:['#0A0F1C','#05070C'], ink:'#FFFFFF', accent:'#94A3B8', caps:['#22C55E','#F97316'] },
+      'dunhill-ice-refresh': { bg:['#081426','#040A14'], ink:'#FFFFFF', accent:'#38BDF8', caps:['#00E5FF'] },
+      'dunhill-mix-refresh': { bg:['#160B28','#0B0518'], ink:'#FFFFFF', accent:'#C084FC', caps:['#A855F7'] },
+      'dunhill-evoque': { bg:['#291711','#170D09'], ink:'#FEF3C7', accent:'#D97706', caps:[] },
+      'kent-mix-purple': { bg:['#1E0B36','#0E041C'], chev:['#7E22CE','#581C87'], ink:'#FFFFFF', accent:'#C084FC', caps:['#C084FC'] },
+      'kent-mix-red': { bg:['#2A0812','#16040A'], chev:['#E11D48','#881337'], ink:'#FFFFFF', accent:'#F43F5E', caps:['#F43F5E'] },
+      'kent-mix-green': { bg:['#04291E','#02140F'], chev:['#10B981','#065F46'], ink:'#FFFFFF', accent:'#34D399', caps:['#34D399'] },
+      'camel-kretek-menthol': { bg:['#052E2B','#021716'], ink:'#FFFFFF', accent:'#34D399', caps:[] },
+      'camel-kretek-berry': { bg:['#2B0918','#17040D'], ink:'#FFFFFF', accent:'#F43F5E', caps:[] },
+      'lm-kretek': { bg:['#1C1411','#0E0A08'], chev:['#7C2D12','#D97706'], ink:'#FFFFFF', accent:'#D97706', caps:[] },
+      'lucky-melancia': { bg:['#180B12','#0D0509'], chev:['#F43F5E','#10B981'], ink:'#FFFFFF', accent:'#10B981', caps:['#F43F5E','#10B981'] },
+      'vila-rica': { bg:['#991B1B','#5C0E0E'], ink:'#FFFFFF', accent:'#D4AF37', caps:[] },
+      'ouro-fino': { bg:['#B45309','#7C3A06'], ink:'#FFFFFF', accent:'#FDE047', caps:[] },
       'rothmans-click': { bg:['#123A7A','#0C2A5C'], chev:['#35C759','#1E8A4C'], ink:'#FFFFFF', accent:'#35C759', capsules:['#35C759'] },
       'kent-iswitch': { bg:['#F4F7FA','#DCE6F0'], chev:['#35C759','#1E8A4C'], ink:'#123A7A', accent:'#35C759', capsules:['#35C759'] },
       'lucky-double-click-purple': { bg:['#FFFFFF','#EFEFF5'], chev:['#7C3AED','#4C1D95'], ink:'#1B1B22', accent:'#7C3AED', capsules:['#7C3AED','#35C759'] },
@@ -2905,6 +2943,9 @@
       'Pall Mall': "'EB Garamond', serif",
       'Kent': "'Exo 2', sans-serif",
       'L&M': "'Rubik', sans-serif",
+      'L.A.': "'Archivo Black', sans-serif",
+      'Vila Rica': "'Libre Baskerville', serif",
+      'Ouro Fino': "'Playfair Display', serif",
       'Rothmans': "'Libre Baskerville', serif",
       'Winston': "'PT Sans', sans-serif",
       'Parliament': "'Cinzel', serif",
