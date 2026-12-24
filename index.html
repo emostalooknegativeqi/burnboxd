@@ -1009,6 +1009,25 @@
   <!-- Filtro Global Levemente Pixelado -->
   <div id="pixel-overlay" class="pixel-overlay" aria-hidden="true"></div>
 
+  <div id="login-gate" style="display:block;position:fixed;inset:0;z-index:200;background:#0D0D0F;overflow:auto;">
+    <div style="max-width:400px;margin:0 auto;padding:48px 22px 32px;">
+      <div style="text-align:center;margin-bottom:6px;font-size:34px;">🚬</div>
+      <h1 style="text-align:center;font-size:30px;margin:0;">Burn<span style="color:var(--vibrant);">Boxd</span></h1>
+      <p class="section-sub" style="text-align:center;margin:8px 0 26px;">O Letterboxd de cigarros. Entra na tua conta pra ver teus logs, reviews e amigos em qualquer aparelho.</p>
+      <div id="gate-loading" class="section-sub" style="text-align:center;">Conectando…</div>
+      <div id="gate-form" style="display:none;flex-direction:column;gap:10px;">
+        <input id="gate-email" type="email" class="text-input" placeholder="E-mail" autocomplete="email" style="padding:12px;" />
+        <input id="gate-pass" type="password" class="text-input" placeholder="Senha" autocomplete="current-password" style="padding:12px;" onkeydown="if(event.key==='Enter')gateLogin()" />
+        <button type="button" id="gate-login-btn" class="btn-primary-red" style="padding:13px;font-size:14px;" onclick="gateLogin()">Entrar</button>
+        <div style="display:flex;align-items:center;gap:10px;color:var(--text-muted);font-size:11px;"><span style="flex:1;border-top:1px solid rgba(255,255,255,.12);"></span>primeira vez aqui?<span style="flex:1;border-top:1px solid rgba(255,255,255,.12);"></span></div>
+        <input id="gate-name" type="text" class="text-input" placeholder="Seu nome (pra conta nova)" autocomplete="name" style="padding:12px;" />
+        <input id="gate-handle" type="text" class="text-input" placeholder="@arroba (pra conta nova)" style="padding:12px;" />
+        <button type="button" id="gate-signup-btn" class="btn-secondary-dark" style="padding:13px;font-size:14px;" onclick="gateSignup()">Criar conta</button>
+        <p id="gate-feedback" class="section-sub" style="min-height:18px;font-weight:700;text-align:center;"></p>
+      </div>
+    </div>
+  </div>
+
   <div class="app-shell">
 
     <!-- Top App Bar -->
@@ -2974,7 +2993,7 @@
       const txtColor = lightColors.includes(sideBg) ? '#111111' : '#FFFFFF';
 
       document.getElementById('face-front').innerHTML = getPackFrontHTML(pack);
-      const warnIdx = ([...pack.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 7) + 1;
+      const warnIdx = (([...pack.id].reduce((a, c) => a + c.charCodeAt(0), 0) + (typeof warnRotation === 'number' ? warnRotation : 0)) % 7) + 1;
       document.getElementById('face-back').innerHTML = state.showAnvisa
         ? `<div style="position:relative;width:100%;height:100%;background:linear-gradient(#FFD400 0 24%, #0B0B0D 24% 100%);display:flex;align-items:center;justify-content:center;">
              <img src="warn-${warnIdx}.jpg" alt="Advertência sanitária" style="width:100%;height:100%;object-fit:contain;display:block;" />
@@ -3070,7 +3089,8 @@
             if (!existing) state.packs.push(dp);
             else Object.assign(existing, dp, { customPhoto: existing.customPhoto || '' });
           });
-          state.logs = Array.isArray(data.logs) ? data.logs : [];
+          state.logs = (Array.isArray(data.logs) ? data.logs : []).filter(l => !['l1','l2','l3'].includes(l.id));
+          state.watchlist = Array.isArray(data.watchlist) ? data.watchlist : [];
           state.friends = [];
           state.profile = Object.assign({ name: 'Você', handle: '@burnboxd', avatar: '', bio: '' }, data.profile || {});
           state.following = Array.isArray(data.following) ? data.following : [];
@@ -3082,17 +3102,10 @@
         }
       } catch (e) {}
 
-      const now = Date.now();
-      const day = 86400000;
       state.packs = [...DEFAULT_PACKS];
-      state.friends = [...DEFAULT_FRIENDS];
-      state.activePack = { packId: 'camel-blue', smoked: 6, total: 20 };
-      state.logs = [
-        { id: 'l1', packId: 'camel-blue', type: 'single', units: 2, rating: 4.5, favorite: true, review: 'Suave, geladinho na medida e queima limpa.', timestamp: now - 3600000 },
-        { id: 'l2', packId: 'marlboro-red', type: 'pack', units: 20, rating: 5.0, favorite: true, review: 'Clássico absoluto.', timestamp: now - day * 2 },
-        { id: 'l3', packId: 'lucky-strike-red', type: 'single', units: 3, rating: 4.0, favorite: true, review: 'Tostado marcante.', timestamp: now - day * 4 }
-      ];
-      saveState();
+      state.friends = [];
+      state.logs = [];
+      state.activePack = { packId: 'camel-blue', smoked: 0, total: 20 };
     }
 
     function saveState(skipCloud) {
@@ -3128,8 +3141,10 @@
       toast(state.pixelFilter ? 'Filtro Pixel ativado' : 'Filtro Pixel desativado');
     }
 
+    let warnRotation = Math.floor(Math.random() * 7);
     function toggleAnvisa() {
       state.showAnvisa = !state.showAnvisa;
+      warnRotation = (warnRotation + 1 + Math.floor(Math.random() * 6)) % 7;
       saveState();
       syncTopToggles();
       renderAll();
@@ -4212,20 +4227,84 @@
         cloud.db = firebase.firestore();
       } catch (e) { setCloudStatus('Erro na nuvem', false); return; }
       cloud.auth.onAuthStateChanged(user => {
-        if (user) {
+        const gate = document.getElementById('login-gate');
+        if (user && !user.isAnonymous) {
+          if (gate) gate.style.display = 'none';
           cloud.uid = user.uid;
           state.cloudConnected = true;
-          setCloudStatus(user.isAnonymous ? 'Nuvem ativa' : 'Conta conectada', true);
+          setCloudStatus('Conta conectada', true);
           updateAuthUI(user);
           if (cloud.loadedFor !== user.uid) {
             cloud.loadedFor = user.uid;
-            loadCloudDoc();
+            cloud.ready = false;
+            loadCloudDoc(true);
             listenCloudUsers();
-        listenNotifications();
+            listenNotifications();
           }
         } else {
-          cloud.auth.signInAnonymously().catch(() => setCloudStatus('Sem conexão', false));
+          // Sem conta (ou sessão anônima antiga): vai pra tela de login.
+          cloud.uid = user ? user.uid : null;
+          cloud.ready = false;
+          if (gate) {
+            gate.style.display = 'block';
+            document.getElementById('gate-loading').style.display = 'none';
+            document.getElementById('gate-form').style.display = 'flex';
+          }
+          updateAuthUI(null);
         }
+      });
+    }
+
+    function gateFeedback(msg, ok) {
+      const el = document.getElementById('gate-feedback');
+      if (el) { el.textContent = msg; el.style.color = ok ? '#2E9E6B' : 'var(--vibrant)'; }
+    }
+
+    function gateLogin() {
+      const email = document.getElementById('gate-email').value.trim();
+      const pass = document.getElementById('gate-pass').value;
+      if (!email || !pass) { gateFeedback('Preenche e-mail e senha.'); return; }
+      if (!cloud.auth) { gateFeedback('Ainda conectando, tenta de novo em uns segundos.'); return; }
+      const btn = document.getElementById('gate-login-btn');
+      btn.disabled = true; btn.textContent = 'Entrando…';
+      cloud.auth.signInWithEmailAndPassword(email, pass)
+        .then(() => { gateFeedback('Entrou! Puxando teus dados…', true); })
+        .catch(err => {
+          btn.disabled = false; btn.textContent = 'Entrar';
+          if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') gateFeedback('Conta não encontrada ou senha errada. Se é tua primeira vez, cria a conta abaixo.');
+          else if (err.code === 'auth/invalid-email') gateFeedback('E-mail inválido, confere aí.');
+          else if (err.code === 'auth/network-request-failed') gateFeedback('Sem internet. Tenta de novo.');
+          else gateFeedback('Não deu: ' + (err.code || 'erro'));
+        });
+    }
+
+    function gateSignup() {
+      const email = document.getElementById('gate-email').value.trim();
+      const pass = document.getElementById('gate-pass').value;
+      const name = document.getElementById('gate-name').value.trim();
+      let handle = document.getElementById('gate-handle').value.trim();
+      if (!email || !pass) { gateFeedback('Preenche e-mail e senha pra criar a conta.'); return; }
+      if (pass.length < 6) { gateFeedback('Senha precisa de pelo menos 6 caracteres.'); return; }
+      if (!cloud.auth) { gateFeedback('Ainda conectando, tenta de novo em uns segundos.'); return; }
+      const btn = document.getElementById('gate-signup-btn');
+      btn.disabled = true; btn.textContent = 'Criando…';
+      const cred = firebase.auth.EmailAuthProvider.credential(email, pass);
+      const current = cloud.auth.currentUser;
+      // Sessão anônima antiga vira conta de verdade mantendo os dados; senão cria do zero.
+      const op = (current && current.isAnonymous)
+        ? current.linkWithCredential(cred)
+        : cloud.auth.createUserWithEmailAndPassword(email, pass);
+      op.then(() => {
+        if (name) state.profile.name = name;
+        if (handle) { if (!handle.startsWith('@')) handle = '@' + handle; state.profile.handle = handle; }
+        cloud.pendingProfile = { name: state.profile.name, handle: state.profile.handle };
+        gateFeedback('Conta criada!', true);
+      }).catch(err => {
+        btn.disabled = false; btn.textContent = 'Criar conta';
+        if (err.code === 'auth/email-already-in-use' || err.code === 'auth/credential-already-in-use') gateFeedback('Esse e-mail já tem conta. Usa o botão Entrar.');
+        else if (err.code === 'auth/invalid-email') gateFeedback('E-mail inválido, confere aí.');
+        else if (err.code === 'auth/weak-password') gateFeedback('Senha fraca: pelo menos 6 caracteres.');
+        else gateFeedback('Não deu: ' + (err.code || 'erro'));
       });
     }
 
@@ -4239,6 +4318,7 @@
         logs: state.logs,
         activePack: state.activePack,
         following: state.following,
+        watchlist: state.watchlist || [],
         updatedAt: state.updatedAt || Date.now()
       };
     }
@@ -4250,7 +4330,8 @@
     }
 
     function pushCloud() {
-      if (!cloud.db || !cloud.uid) return Promise.resolve();
+      if (!cloud.db || !cloud.uid || !cloud.ready) return Promise.resolve();
+      if (!cloud.auth.currentUser || cloud.auth.currentUser.isAnonymous) return Promise.resolve();
       return cloud.db.collection('users').doc(cloud.uid)
         .set(myCloudDoc(), { merge: true })
         .then(() => setCloudStatus(cloud.auth.currentUser && !cloud.auth.currentUser.isAnonymous ? 'Conta conectada' : 'Nuvem ativa', true))
@@ -4262,35 +4343,41 @@
       pushCloud().then(() => toast('Sincronizado com a nuvem!'));
     }
 
-    function loadCloudDoc() {
+    function loadCloudDoc(force) {
       cloud.db.collection('users').doc(cloud.uid).get().then(snap => {
         if (snap.exists) {
           const d = snap.data();
-          const localIsDefault = !state.updatedAt && (!state.profile.name || state.profile.name === 'Você');
-          if (localIsDefault || (d.updatedAt || 0) >= (state.updatedAt || 0)) {
+          if (force || (d.updatedAt || 0) >= (state.updatedAt || 0)) {
             cloud.applying = true;
-            if (d.name || d.handle) state.profile = { name: d.name || 'Você', handle: d.handle || '@burnboxd', avatar: d.avatar || '', bio: d.bio || '' };
-            if (Array.isArray(d.logs)) state.logs = d.logs;
+            state.profile = { name: d.name || 'Você', handle: d.handle || '@burnboxd', avatar: d.avatar || '', bio: d.bio || '' };
+            state.logs = (Array.isArray(d.logs) ? d.logs : []).filter(l => !['l1','l2','l3'].includes(l.id));
             if (d.activePack) state.activePack = d.activePack;
-            if (Array.isArray(d.following)) state.following = d.following;
-            if (Array.isArray(d.watchlist)) state.watchlist = d.watchlist;
-            state.updatedAt = d.updatedAt || state.updatedAt;
+            state.following = Array.isArray(d.following) ? d.following : [];
+            state.watchlist = Array.isArray(d.watchlist) ? d.watchlist : [];
+            state.updatedAt = d.updatedAt || 0;
             saveState(true);
             cloud.applying = false;
             renderAll();
-          } else {
-            pushCloud();
           }
         } else {
-          if (!state.profile.handle || state.profile.handle === '@burnboxd') {
-            state.profile.handle = '@burnboxd-' + cloud.uid.slice(0, 4).toLowerCase();
-            saveState(true);
-            renderProfile();
+          // Conta nova: começa vazia, sem review de demonstração.
+          state.logs = [];
+          state.following = [];
+          state.watchlist = [];
+          if (cloud.pendingProfile) {
+            state.profile.name = cloud.pendingProfile.name || state.profile.name;
+            state.profile.handle = cloud.pendingProfile.handle || state.profile.handle;
           }
-          pushCloud();
-          toast('Defina seu nome e @arroba no Perfil pros amigos te acharem');
+          if (!state.profile.handle || state.profile.handle === '@burnboxd') {
+            const email = cloud.auth.currentUser && cloud.auth.currentUser.email;
+            state.profile.handle = '@' + (email ? email.split('@')[0].replace(/[^a-z0-9_]/gi, '') : 'burnboxd-' + cloud.uid.slice(0, 4).toLowerCase());
+          }
+          saveState(true);
+          renderAll();
         }
-      }).catch(() => setCloudStatus('Falha ao carregar nuvem', false));
+        cloud.ready = true;
+        pushCloud();
+      }).catch(() => { cloud.ready = true; setCloudStatus('Falha ao carregar nuvem', false); });
     }
 
     function listenCloudUsers() {
