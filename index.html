@@ -3446,7 +3446,7 @@
       showAnvisa: true,
       modalPackId: null,
       modalMode: 'open',
-      modalRating: 4.5,
+      modalRating: 4,
       modalFav: false,
       newPackPhoto: '',
       storyPayload: null,
@@ -3755,7 +3755,7 @@
 
       state.modalPackId = pack.id;
       state.modalMode = 'open';
-      state.modalRating = 4.5;
+      state.modalRating = 4;
       state.modalFav = state.logs.some(l => l.packId === pack.id && l.favorite);
 
       document.getElementById('modal-pack-art').innerHTML = renderPack2D(pack);
@@ -3800,11 +3800,10 @@
       let starsHtml = '';
       for (let i = 1; i <= 5; i++) {
         const full = state.modalRating >= i;
-        const half = !full && state.modalRating >= i - 0.5;
+        const half = false;
         starsHtml += `
           <div class="star-btn">
-            <button type="button" class="star-half-hit left" onclick="setModalRating(${i - 0.5})"></button>
-            <button type="button" class="star-half-hit right" onclick="setModalRating(${i})"></button>
+            <button type="button" class="star-half-hit" style="inset:0;width:100%;" onclick="setModalRating(${i})"></button>
             <svg width="22" height="22" viewBox="0 0 24 24">
               <defs>
                 <linearGradient id="st-${i}">
@@ -4414,7 +4413,7 @@
     function commentPost(id){ const input=document.getElementById('comment-input-'+id); const t=(input.value||'').trim().slice(0,280); if(!t||!cloud.db) return;
       cloud.db.collection('posts').doc(id).update({comments: firebase.firestore.FieldValue.arrayUnion({uid:cloud.uid,name:state.profile.name,handle:state.profile.handle,text:t,ts:Date.now()})}).then(()=>{input.value='';}); }
     const SMOKE_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#FF1E38" style="vertical-align:-2px;display:inline-block;"><path d="M7 18a4 4 0 1 1 .6-7.96A5.5 5.5 0 0 1 18.3 8.6 4.5 4.5 0 0 1 17.5 18H7z"/></svg>';
-    function smokeRating(r){ return SMOKE_ICON.repeat(Math.floor(r||0)) + ((r||0)%1>=0.5?'½':''); }
+    function smokeRating(r){ return SMOKE_ICON.repeat(Math.round(r||0)); }
     function searchUsers(q) {
       const box = document.getElementById('user-search-results'); if (!box) return;
       q = (q || '').trim().toLowerCase().replace(/^@/, '');
