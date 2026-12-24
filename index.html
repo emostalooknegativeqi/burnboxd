@@ -1113,7 +1113,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">Catálogo Oficial</h2>
-            <p class="section-sub">73 maços no catálogo • Toque para loggar ou criar Story</p>
+            <p class="section-sub">79 maços no catálogo • Toque para loggar ou criar Story</p>
           </div>
           <button type="button" class="btn-primary-red" style="padding: 9px 12px; font-size: 12px;" onclick="openNewPackModal()">+ Maço</button>
         </div>
@@ -2506,7 +2506,13 @@
         accentHex: '#C9A227',
         specs: '20 cigarros • Box',
         customPhoto: ''
-      }
+      },
+      { id: 'rothmans-click', brand: 'Rothmans', variant: 'Click', category: 'Cápsula', price: 12.5, nicotine: '0.7mg', tar: '8mg', co: '9mg', sideBg: '#123A7A', topBg: '#0C2A5C', capsules: ['#35C759'] },
+      { id: 'kent-iswitch', brand: 'Kent', variant: 'iSwitch', category: 'Cápsula', price: 14.0, nicotine: '0.6mg', tar: '7mg', co: '8mg', sideBg: '#E8EEF4', topBg: '#C9D6E4', capsules: ['#35C759'] },
+      { id: 'lucky-double-click-purple', brand: 'Lucky Strike', variant: 'Double Click Purple', category: 'Cápsula', price: 13.0, nicotine: '0.7mg', tar: '8mg', co: '9mg', sideBg: '#FFFFFF', topBg: '#EDEDF2', capsules: ['#7C3AED', '#35C759'] },
+      { id: 'pall-mall-double-click', brand: 'Pall Mall', variant: 'Double Click', category: 'Cápsula', price: 11.5, nicotine: '0.7mg', tar: '8mg', co: '9mg', sideBg: '#FFFFFF', topBg: '#EDEDF2', capsules: ['#2E9BFF', '#35C759'] },
+      { id: 'camel-activate-purple', brand: 'Camel', variant: 'Activate Purple', category: 'Cápsula', price: 13.5, nicotine: '0.7mg', tar: '8mg', co: '9mg', sideBg: '#F4EFE6', topBg: '#E4D9C6', capsules: ['#7C3AED'] },
+      { id: 'chesterfield-purple-mix', brand: 'Chesterfield', variant: 'Purple Mix', category: 'Cápsula', price: 12.0, nicotine: '0.7mg', tar: '8mg', co: '9mg', sideBg: '#2A1450', topBg: '#1C0E38', capsules: ['#A855F7', '#35C759'] }
     ];
 
     // =========================================================================
@@ -2526,6 +2532,12 @@
     // faixa diagonal, superslim, kretek) nas cores oficiais de cada variante.
     // Especificação visual por maço (fundo em gradiente, elemento principal, cápsulas)
     const PACK_ART = {
+      'rothmans-click': { bg:['#123A7A','#0C2A5C'], chev:['#35C759','#1E8A4C'], ink:'#FFFFFF', accent:'#35C759', capsules:['#35C759'] },
+      'kent-iswitch': { bg:['#F4F7FA','#DCE6F0'], chev:['#35C759','#1E8A4C'], ink:'#123A7A', accent:'#35C759', capsules:['#35C759'] },
+      'lucky-double-click-purple': { bg:['#FFFFFF','#EFEFF5'], chev:['#7C3AED','#4C1D95'], ink:'#1B1B22', accent:'#7C3AED', capsules:['#7C3AED','#35C759'] },
+      'pall-mall-double-click': { bg:['#FFFFFF','#EFEFF5'], chev:['#2E9BFF','#35C759'], ink:'#123A7A', accent:'#2E9BFF', capsules:['#2E9BFF','#35C759'] },
+      'camel-activate-purple': { bg:['#F7F1E3','#E9DCC0'], chev:['#7C3AED','#4C1D95'], ink:'#3B2A12', accent:'#7C3AED', capsules:['#7C3AED'] },
+      'chesterfield-purple-mix': { bg:['#2A1450','#160A30'], chev:['#A855F7','#35C759'], ink:'#FFFFFF', accent:'#A855F7', capsules:['#A855F7','#35C759'] },
       'marlboro-red': { bg:['#FFFFFF','#F1EDE4'], chev:['#D4001A','#A80014'], ink:'#141414', accent:'#D4001A', caps:[] },
       'marlboro-gold': { bg:['#FBF7EA','#F1E8CF'], chev:['#DFBE74','#B38B3F'], ink:'#B38B3F', accent:'#D4AF37', caps:[] },
       'marlboro-summer-fusion': { bg:['#0A0D18','#111827'], chev:['#10B981','#F43F5E'], ink:'#FFFFFF', accent:'#F43F5E', caps:['#F43F5E','#10B981'], vista:1 },
@@ -2591,6 +2603,7 @@
       'gudang-garam': { bg:['#7C2D12','#431407'], ink:'#FEF08A', accent:'#F59E0B', caps:[] },
       'gudang-garam-surya': { bg:['#991B1B','#450A0A'], ink:'#FEF08A', accent:'#FBBF24', caps:[] },
       'belmont-blue': { bg:['#0369A1','#075985'], ink:'#FFFFFF', accent:'#38BDF8', caps:[] },
+      
       'hilton-gold-red': { bg:['#991B1B','#7F1D1D'], ink:'#FEF08A', accent:'#EAB308', caps:[] },
       'eight-original': { bg:['#FFFFFF','#F1F5F9'], ink:'#B91C1C', accent:'#B91C1C', caps:[] },
       'minister-original': { bg:['#FBF7EA','#EDE4D0'], ink:'#172554', accent:'#D4AF37', caps:[] },
