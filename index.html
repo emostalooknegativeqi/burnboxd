@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Bree+Serif&family=Cinzel:wght@600;800&family=Great+Vibes&family=Montserrat:wght@300;500;700&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo+Black&family=Barlow+Condensed:wght@700;800&family=Bebas+Neue&family=Bodoni+Moda:ital,wght@0,700;0,900;1,700&family=Chakra+Petch:wght@700&family=Cinzel:wght@600;800&family=EB+Garamond:wght@700;800&family=Exo+2:wght@700;800&family=Josefin+Sans:wght@600;700&family=Libre+Baskerville:wght@700&family=Montserrat:wght@300;500;700;800&family=Oswald:wght@500;600;700&family=PT+Sans:wght@700&family=Playfair+Display:wght@700;900&family=Raleway:wght@300;500&family=Rubik:wght@800;900&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
 
@@ -2557,32 +2557,32 @@
     }
 
     const BRAND_FONTS = {
-      'Marlboro': "'Playfair Display', serif",
-      'Lucky Strike': "'Archivo Black', sans-serif",
-      'Camel': "'Bree Serif', serif",
+      'Marlboro': "'Bodoni Moda', serif",
+      'Lucky Strike': "'Oswald', sans-serif",
+      'Camel': "'Cinzel', serif",
       'Derby': "'Archivo Black', sans-serif",
-      'Hollywood': "'Bebas Neue', sans-serif",
-      'Chesterfield': "'Great Vibes', cursive",
-      'Pall Mall': "'Playfair Display', serif",
-      'Kent': "'Montserrat', sans-serif",
-      'L&M': "'Archivo Black', sans-serif",
-      'Rothmans': "'Cinzel', serif",
-      'Winston': "'Archivo Black', sans-serif",
+      'Hollywood': "'Barlow Condensed', sans-serif",
+      'Chesterfield': "'Playfair Display', serif",
+      'Pall Mall': "'EB Garamond', serif",
+      'Kent': "'Exo 2', sans-serif",
+      'L&M': "'Rubik', sans-serif",
+      'Rothmans': "'Libre Baskerville', serif",
+      'Winston': "'PT Sans', sans-serif",
       'Parliament': "'Cinzel', serif",
-      'Dunhill': "'Cinzel', serif",
-      'Vogue': "'Montserrat', sans-serif",
-      'Esse': "'Montserrat', sans-serif",
-      'Djarum': "'Cinzel', serif",
-      'Gudang Garam': "'Cinzel', serif",
-      'Belmont': "'Playfair Display', serif",
-      'Hilton': "'Bebas Neue', sans-serif",
-      'Continental': "'Oswald', sans-serif",
-      'Plaza': "'Oswald', sans-serif",
-      'Dallas': "'Bebas Neue', sans-serif",
-      'Mustang': "'Bebas Neue', sans-serif",
-      'Eight': "'Oswald', sans-serif"
+      'Dunhill': "'Josefin Sans', sans-serif",
+      'Vogue': "'Bodoni Moda', serif",
+      'Esse': "'Raleway', sans-serif",
+      'Djarum': "'Chakra Petch', sans-serif",
+      'Gudang Garam': "'Alfa Slab One', serif",
+      'Belmont': "'Montserrat', sans-serif",
+      'Hilton': "'Libre Baskerville', serif",
+      'Continental': "'Barlow Condensed', sans-serif",
+      'Plaza': "'Playfair Display', serif",
+      'Dallas': "'Archivo Black', sans-serif",
+      'Mustang': "'Oswald', sans-serif",
+      'Eight': "'Archivo Black', sans-serif"
     };
-    const BRAND_FONT_SCALE = { "'Archivo Black', sans-serif": 0.8, "'Great Vibes', cursive": 1.55, "'Bebas Neue', sans-serif": 1.3, "'Cinzel', serif": 0.92, "'Montserrat', sans-serif": 0.95 };
+    const BRAND_FONT_SCALE = { "'Archivo Black', sans-serif": 0.8, "'Barlow Condensed', sans-serif": 1.25, "'Bebas Neue', sans-serif": 1.3, "'Cinzel', serif": 0.92, "'Alfa Slab One', serif": 0.78, "'Josefin Sans', sans-serif": 0.95, "'Raleway', sans-serif": 1.0 };
 
     function applyBrandFont(art, pack) {
       const font = BRAND_FONTS[pack.brand] || "'Oswald', sans-serif";
