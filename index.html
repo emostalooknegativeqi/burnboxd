@@ -4487,7 +4487,7 @@
       for (let i = 0; i < 4; i++) {
         const pack = state.packs.find(p => p.id === favIds[i]);
         if (pack) {
-          favHtml += `<div class="fav-slot" style="border-style:solid;" onclick="openLogModal('${pack.id}')">${renderPack2D(pack)}</div>`;
+          favHtml += `<div class="fav-slot" style="border-style:solid;position:relative;" onclick="openLogModal('${pack.id}')">${renderPack2D(pack)}<button type="button" aria-label="Remover dos favoritos" onclick="event.stopPropagation();removeFavorite('${pack.id}')" style="position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,.75);color:#fff;font-size:14px;line-height:1;cursor:pointer;z-index:20;">✕</button></div>`;
         } else {
           favHtml += `<div class="fav-slot" onclick="switchTab('catalog')"><span style="color:var(--text-muted);font-size:18px;">+</span></div>`;
         }
@@ -4495,6 +4495,10 @@
       document.getElementById('favorites-4-grid').innerHTML = favHtml;
     }
 
+    function removeFavorite(packId) {
+      state.logs.forEach(l => { if (l.packId === packId) l.favorite = false; });
+      saveState(); renderAll(); toast('Removido dos favoritos');
+    }
     function handleAvatarUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
