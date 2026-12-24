@@ -37,8 +37,9 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
-      font-family: var(--font-sans);
     }
+
+    body, button, input, textarea, select { font-family: var(--font-sans); }
 
     html, body {
       background-color: #070709;
@@ -1113,7 +1114,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">Catálogo Oficial</h2>
-            <p class="section-sub">96 maços no catálogo • Toque para loggar ou criar Story</p>
+            <p class="section-sub">88 maços no catálogo • Toque para loggar ou criar Story</p>
           </div>
           <button type="button" class="btn-primary-red" style="padding: 9px 12px; font-size: 12px;" onclick="openNewPackModal()">+ Maço</button>
         </div>
@@ -1471,7 +1472,7 @@
     // =========================================================================
     // 2. CATÁLOGO DE 85 MAÇOS FAMOSOS NO BRASIL
     // =========================================================================
-    const REMOVED_PACKS = ['jps-red','davidoff-classic','davidoff-gold','vogue-menthe','esse-menthol','djarum-super','gudang-garam-surya','sobranie-black','palermo-original','hudson-original','broadway-original','fox-original','classic-original','gift-original','san-marino-original','carlton-azul','free-azul','pall-mall-double-click']; // nao vendidos no Brasil
+    const REMOVED_PACKS = ['jps-red','davidoff-classic','davidoff-gold','vogue-menthe','esse-menthol','djarum-super','gudang-garam-surya','sobranie-black','palermo-original','hudson-original','broadway-original','fox-original','classic-original','gift-original','san-marino-original','carlton-azul','free-azul','pall-mall-double-click','kent-mix-purple','kent-mix-red','kent-mix-green','parliament-silver','dunhill-swiss-blend','camel-silver','winston-silver','lucky-double-click-purple']; // nao vendidos no Brasil
     const DEFAULT_PACKS = [
       {
         id: 'camel-blue',
@@ -2746,14 +2747,12 @@
         }
       } else if (pack.brand === 'Lucky Strike') {
         body = base + `<g transform="translate(0, ${yShift})">
-            <circle cx="100" cy="112" r="60" fill="url(#${gid}chev)"/>
-            <circle cx="100" cy="112" r="60" fill="none" stroke="${accent}" stroke-width="2"/>
-            <circle cx="100" cy="112" r="46" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
-            <text x="100" y="106" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="17" fill="#FFFFFF">LUCKY</text>
-            <text x="100" y="127" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="17" fill="#FFFFFF">STRIKE</text>
-            <text x="100" y="146" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="6.5" letter-spacing="1.6" fill="#FFFFFF" opacity="0.9">IT'S TOASTED</text>
-            <text x="100" y="38" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="9" letter-spacing="2" fill="${ink}">1871</text>
-            <text x="100" y="190" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="11" letter-spacing="2.2" fill="${ink}">${variant}</text>
+            <circle cx="100" cy="104" r="62" fill="#FFFFFF"/>
+            <circle cx="100" cy="104" r="62" fill="none" stroke="${accent}" stroke-width="2"/>
+            <text x="100" y="98" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="18" fill="${chev1}">LUCKY</text>
+            <text x="100" y="120" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="18" fill="${chev1}">STRIKE</text>
+            <text x="100" y="140" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="8" letter-spacing="2" fill="#666666">${variant}</text>
+            <text x="100" y="188" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-style="italic" font-weight="700" font-size="12" fill="#FFFFFF">An American Original</text>
           </g>${capsuleRow}${count}`;
       } else if (pack.brand === 'Camel') {
         const pinstripes = ['camel-blue','camel-silver'].includes(pack.id)
@@ -2863,10 +2862,11 @@
           </g>${capsuleRow}`;
       } else if (pack.brand === 'Djarum') {
         body = base + `<g transform="translate(0, ${yShift})">
-            <polygon points="100,36 138,72 100,108 62,72" fill="${accent}"/>
-            <text x="100" y="77" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="12" letter-spacing="1" fill="#FFFFFF">DJARUM</text>
-            <text x="100" y="152" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="26" letter-spacing="7" fill="${accent}">${variant}</text>
-            <text x="100" y="184" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="7.5" letter-spacing="3" fill="${ink}" opacity="0.85">KRETEK • CRAVO</text>
+            <circle cx="100" cy="44" r="10" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+            <text x="100" y="76" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="13" letter-spacing="4" fill="#FFFFFF">DJARUM</text>
+            <text x="100" y="128" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="40" letter-spacing="2" fill="#FFFFFF">BL<tspan fill="${accent}">▲</tspan>CK</text>
+            <text x="100" y="158" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="10" letter-spacing="2.4" fill="#FFFFFF">20 KRETEK ${variant.replace('Black ','').toUpperCase()}</text>
+            <text x="100" y="178" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="8" letter-spacing="2" fill="${accent}">Clove Cigarettes</text>
           </g>${count}`;
       } else if (pack.brand === 'Gudang Garam') {
         body = base + `
@@ -2878,6 +2878,14 @@
             <line x1="84" y1="74" x2="84" y2="96" stroke="${accent}"/><line x1="100" y1="74" x2="100" y2="96" stroke="${accent}"/><line x1="116" y1="74" x2="116" y2="96" stroke="${accent}"/>
             <text x="100" y="132" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="19" fill="${ink}">Gudang Garam</text>
             <text x="100" y="160" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="3" fill="${accent}">${variant}</text>
+          </g>${count}`;
+      } else if (pack.brand === 'L.A.') {
+        body = base + `<g transform="translate(0, ${yShift})">
+            <path d="M10,150 Q70,110 130,140 T200,120" fill="none" stroke="${accent}" stroke-width="1.4" opacity="0.55"/>
+            <path d="M0,172 Q80,132 150,160 T200,148" fill="none" stroke="${accent}" stroke-width="1" opacity="0.4"/>
+            <text x="100" y="92" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-style="italic" font-weight="900" font-size="52" fill="${ink}">L.A.</text>
+            <text x="100" y="122" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="6" fill="${pack.id === 'la-lights' ? '#111111' : '#FFFFFF'}">${variant.toUpperCase()}</text>
+            <text x="100" y="146" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="9" letter-spacing="3.4" fill="${accent}">KRETEK FILTERS</text>
           </g>${count}`;
       } else if (pack.brand === 'Eight') {
         body = base + `<g transform="translate(0, ${yShift})">
@@ -2982,10 +2990,11 @@
 
     function buildPackSVGString(pack, includeAnvisa) {
       const yShift = includeAnvisa ? 0 : 28;
+      const uid = 'p' + Math.random().toString(36).slice(2, 7);
 
       const defs = `
         <defs>
-          <pattern id="iceStripes" width="4" height="10" patternUnits="userSpaceOnUse">
+          <pattern id="iceStripes-${uid}" width="4" height="10" patternUnits="userSpaceOnUse">
             <rect width="2" height="10" fill="#B5D3E7"/>
             <rect x="2" width="2" height="10" fill="#CBE2F1"/>
           </pattern>
@@ -3010,7 +3019,7 @@
             <stop offset="50%" stop-color="#E2E8F0"/>
             <stop offset="100%" stop-color="#CBD5E1"/>
           </linearGradient>
-          <radialGradient id="iceAura" cx="50%" cy="50%" r="50%">
+          <radialGradient id="iceAura-${uid}" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
             <stop offset="65%" stop-color="#E0F2FE" stop-opacity="0.28"/>
             <stop offset="100%" stop-color="#B5D3E7" stop-opacity="0"/>
@@ -3045,8 +3054,8 @@
       switch (pack.id) {
         case 'camel-blue':
           art = `
-            <rect width="200" height="300" fill="url(#iceStripes)"/>
-            <ellipse cx="100" cy="${136 + yShift}" rx="86" ry="70" fill="url(#iceAura)"/>
+            <rect width="200" height="300" fill="#CBE2F1"/><rect width="200" height="300" fill="url(#iceStripes-${uid})"/>
+            <ellipse cx="100" cy="${136 + yShift}" rx="86" ry="70" fill="url(#iceAura-${uid})"/>
             ${taxStamp}
             <g transform="translate(0, ${yShift})">
               <text x="100" y="54" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="7.2" letter-spacing="2.6" fill="#235789">INTERNATIONAL BLEND</text>
@@ -5109,7 +5118,7 @@
 
     function listenNotifications() {
       if (!cloud.db || !cloud.uid) return;
-      cloud.db.collection('notifications').where('toUid', '==', cloud.uid).onSnapshot(qs => {
+      cloud.db.collection('notifications').where('toUid', '==', cloud.uid).limit(40).onSnapshot(qs => {
         myNotifications = [];
         qs.forEach(doc => myNotifications.push(Object.assign({ id: doc.id }, doc.data())));
         myNotifications.sort((a, b) => (b.ts || 0) - (a.ts || 0));
