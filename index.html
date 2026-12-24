@@ -2551,7 +2551,7 @@
       'lucky-strike-fresh-ice': { bg:['#06283D','#031521'], chev:['#0284C7','#0369A1'], ink:'#FFFFFF', accent:'#BAE6FD', caps:['#38BDF8'] },
       'lucky-strike-fresh-mint-x': { bg:['#04291E','#02140F'], chev:['#059669','#047857'], ink:'#FFFFFF', accent:'#6EE7B7', caps:['#10B981'] },
       'lucky-strike-purple-mix': { bg:['#1B0B2E','#0E051A'], chev:['#7E22CE','#581C87'], ink:'#FFFFFF', accent:'#D8B4FE', caps:['#C084FC'] },
-      'camel-blue': { bg:['#90C6E3','#DFF1FA'], chev:['#1D4ED8','#1E40AF'], ink:'#1D4ED8', accent:'#D97706', caps:[] },
+      'camel-blue': { bg:['#F2F8FC','#DCEEF8'], chev:['#1D4ED8','#1E40AF'], ink:'#1D4ED8', accent:'#C98A3D', caps:[] },
       'camel-yellow': { bg:['#FDE047','#D99B04'], chev:['#4A2508','#451A03'], ink:'#4A2508', accent:'#B45309', caps:[] },
       'camel-silver': { bg:['#E2E8F0','#CBD5E1'], chev:['#1E3A8A','#172554'], ink:'#1E3A8A', accent:'#475569', caps:[] },
       'camel-activate-double': { bg:['#1E0B36','#0E041C'], chev:['#7E22CE','#581C87'], ink:'#FFFFFF', accent:'#C084FC', caps:['#A855F7','#22D3EE'] },
@@ -2701,7 +2701,9 @@
             <text x="100" y="190" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="11" letter-spacing="2.2" fill="${ink}">${variant}</text>
           </g>${capsuleRow}${count}`;
       } else if (pack.brand === 'Camel') {
-        body = base + `<g transform="translate(0, ${yShift})">
+        const pinstripes = ['camel-blue','camel-silver'].includes(pack.id)
+          ? Array.from({length: 24}, (_, i) => `<line x1="${8 + i * 8}" y1="0" x2="${8 + i * 8}" y2="212" stroke="#7FB3D9" stroke-width="1" opacity="0.35"/>`).join('') : '';
+        body = base + pinstripes + `<g transform="translate(0, ${yShift})">
             <path d="M28,84 Q100,30 172,84" fill="none" stroke="${ink}" stroke-width="2" opacity="0.6"/>
             <text x="100" y="76" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="900" font-size="30" letter-spacing="4" fill="${ink}">CAMEL</text>
             <polygon points="18,182 64,128 110,182" fill="${accent}" opacity="0.55"/>
